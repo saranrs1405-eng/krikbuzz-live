@@ -3,990 +3,1264 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Krikbuzz Live | Cricket Centre</title>
+<title>KRIKBUZZ LIVE | Beyond The Boundary</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
-* { box-sizing: border-box; }
+:root {
+    --bg:#10091c;
+    --panel:#211331;
+    --panel2:#302044;
+    --purple:#9b5cff;
+    --pink:#ff3cac;
+    --cyan:#32e6e2;
+    --white:#ffffff;
+    --muted:#c2b3d4;
+    --border:rgba(188,124,255,.25);
+}
+
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
 
 body {
-    margin: 0;
-    padding: 20px;
-    font-family: Arial, sans-serif;
-    background: #101820;
-    color: white;
+    margin:0;
+    background:var(--bg);
+    color:var(--white);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
 }
 
-h1 {
-    color: #00e676;
-    text-align: center;
+body::before {
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:-2;
+    background:
+      radial-gradient(ellipse at 10% 15%,rgba(155,92,255,.24),transparent 40%),
+      radial-gradient(ellipse at 90% 60%,rgba(255,60,172,.15),transparent 38%),
+      radial-gradient(ellipse at 50% 100%,rgba(50,230,226,.09),transparent 40%),
+      linear-gradient(135deg,#10091c,#1b102b 55%,#10091c);
 }
 
-h2 { color: #00e676; }
-
-.card {
-    background: #1c2b36;
-    padding: 20px;
-    margin: 20px auto;
-    border-radius: 12px;
-    max-width: 700px;
+body::after {
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:-1;
+    pointer-events:none;
+    opacity:.09;
+    background-image:
+      linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+    background-size:40px 40px;
 }
 
-input, select {
-    padding: 12px;
-    width: 100%;
-    max-width: 450px;
-    border-radius: 6px;
-    border: none;
-    margin: 8px 0;
-    background: #f4f7f8;
+button,input,select { font:inherit; }
+button { cursor:pointer; }
+.hidden { display:none!important; }
+
+.topbar {
+    min-height:75px;
+    padding:0 6%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+    background:rgba(15,7,26,.96);
+    border-bottom:1px solid var(--border);
+    position:sticky;
+    top:0;
+    z-index:50;
+    backdrop-filter:blur(18px);
 }
 
-button {
-    background: #00c853;
-    color: white;
-    border: none;
-    padding: 12px 18px;
-    border-radius: 6px;
-    cursor: pointer;
-    margin: 5px;
-    font-weight: bold;
+.brand { display:flex;align-items:center;gap:12px; }
+
+.brand-icon {
+    width:44px;height:44px;
+    display:grid;place-items:center;
+    border-radius:12px;
+    color:white;
+    font-family:'Barlow Condensed',sans-serif;
+    font-size:31px;font-weight:900;
+    background:linear-gradient(135deg,var(--purple),var(--pink));
+    box-shadow:0 0 25px rgba(255,60,172,.4);
 }
 
-button:hover { background: #00a844; }
+.brand-name {
+    font-family:'Barlow Condensed',sans-serif;
+    font-size:30px;font-weight:900;letter-spacing:1px;
+}
+.brand-name span { color:var(--cyan); }
 
-.score {
-    font-size: 32px;
-    font-weight: bold;
-    color: #00e676;
+.nav-right { display:flex;align-items:center;gap:20px; }
+
+.nav-label {
+    font-size:10px;color:var(--muted);
+    letter-spacing:3px;font-weight:800;
 }
 
-.score-details {
-    display: flex;
-    gap: 25px;
-    flex-wrap: wrap;
+.live-pill {
+    border:1px solid rgba(255,60,172,.5);
+    color:#ff83c9;padding:9px 14px;
+    border-radius:30px;font-size:10px;
+    font-weight:900;letter-spacing:1px;
 }
 
-#commentary, #askAnswer {
-    color: #00e676;
-    line-height: 1.6;
+.live-dot {
+    display:inline-block;width:7px;height:7px;
+    border-radius:50%;background:var(--pink);
+    margin-right:7px;
+    box-shadow:0 0 12px var(--pink);
+    animation:pulse 1.3s infinite;
 }
 
-#updates p, #chatMessages p, #leaderboard p {
-    background: #263744;
-    padding: 10px;
-    border-radius: 6px;
-    overflow-wrap: anywhere;
+@keyframes pulse { 50% { opacity:.3; } }
+
+/* HERO */
+
+.hero {
+    min-height:510px;padding:95px 7%;
+    position:relative;overflow:hidden;
+    display:flex;align-items:center;
+    background:
+      linear-gradient(90deg,rgba(13,5,25,.96),rgba(13,5,25,.72),rgba(13,5,25,.3)),
+      linear-gradient(0deg,rgba(13,5,25,.75),transparent),
+      url('https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=2000&q=90') center/cover;
+    border-bottom:1px solid var(--border);
 }
 
-#chatMessages {
-    max-height: 250px;
-    overflow-y: auto;
+.hero::before {
+    content:"";position:absolute;
+    width:420px;height:420px;right:5%;top:5%;
+    border:1px solid rgba(50,230,226,.25);
+    border-radius:50%;
+    box-shadow:0 0 80px rgba(155,92,255,.2),inset 0 0 80px rgba(255,60,172,.1);
 }
 
-#askAnswer {
-    background: #263744;
-    padding: 12px;
-    border-radius: 6px;
-    min-height: 30px;
+.hero-content { position:relative;z-index:2;max-width:800px; }
+
+.eyebrow {
+    color:var(--cyan);font-size:11px;
+    font-weight:900;letter-spacing:4px;margin-bottom:18px;
+}
+
+.hero h1 {
+    font-family:'Barlow Condensed',sans-serif;
+    font-size:clamp(65px,10vw,120px);
+    font-weight:900;line-height:.83;
+    margin:0;letter-spacing:-2px;text-transform:uppercase;
+}
+
+.hero h1 span {
+    background:linear-gradient(90deg,var(--pink),var(--purple),var(--cyan));
+    -webkit-background-clip:text;
+    background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 20px rgba(255,60,172,.3));
+}
+
+.hero p {
+    color:#e3d8f0;font-size:14px;line-height:1.9;
+    max-width:550px;margin:27px 0;
+}
+
+.hero-tags { display:flex;flex-wrap:wrap;gap:10px; }
+
+.tag {
+    padding:10px 14px;background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.2);
+    border-radius:5px;font-size:10px;font-weight:800;
+    letter-spacing:1px;backdrop-filter:blur(10px);
+}
+
+.hero-line {
+    margin-top:35px;width:110px;height:4px;
+    border-radius:10px;
+    background:linear-gradient(90deg,var(--purple),var(--pink),var(--cyan));
+}
+
+/* AUTH */
+
+.auth-screen {
+    min-height:570px;padding:45px 18px;
+    display:grid;place-items:center;
+    background:
+      linear-gradient(90deg,rgba(13,5,25,.94),rgba(13,5,25,.75)),
+      url('https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=1800&q=85') center/cover;
 }
 
 .auth-card {
-    max-width: 450px;
-    text-align: center;
-    margin: 35px auto;
-    padding: 30px;
-    background: #1c2b36;
-    border-radius: 15px;
-    box-shadow: 0 5px 25px #0005;
+    width:100%;max-width:440px;padding:36px;
+    border:1px solid rgba(155,92,255,.45);
+    border-radius:18px;background:rgba(25,13,40,.96);
+    box-shadow:0 25px 90px rgba(0,0,0,.55),0 0 35px rgba(255,60,172,.12);
+    backdrop-filter:blur(20px);
 }
 
-.auth-card input {
-    display: block;
-    margin: 12px auto;
-    width: 100%;
+.auth-card h2 {
+    font-family:'Barlow Condensed',sans-serif;
+    font-size:44px;margin:0 0 8px;
+}
+.auth-card h2 span { color:var(--pink); }
+
+.auth-subtitle {
+    color:var(--muted);font-size:12px;
+    line-height:1.8;margin-bottom:20px;
 }
 
-.auth-card button {
-    width: 45%;
+.auth-switch {
+    margin-top:18px;text-align:center;
+    color:var(--muted);font-size:12px;
 }
 
-.auth-message {
-    min-height: 25px;
-    color: #00e676;
-    overflow-wrap: anywhere;
+.auth-switch button {
+    border:none;background:none;color:var(--cyan);font-weight:900;
 }
 
-.muted {
-    color: #b0bec5;
-    font-size: 14px;
+/* MAIN */
+
+main { max-width:1500px;margin:auto;padding:35px 5% 75px; }
+
+.dashboard-top {
+    display:flex;align-items:center;justify-content:space-between;
+    flex-wrap:wrap;gap:15px;padding:20px 0 30px;
 }
 
-.topbar {
-    max-width: 700px;
-    margin: 15px auto;
-    text-align: center;
-    background: #1c2b36;
-    padding: 15px;
-    border-radius: 10px;
+.welcome {
+    font-family:'Barlow Condensed',sans-serif;
+    font-size:35px;font-weight:900;
+}
+.welcome span { color:var(--cyan); }
+
+.section-caption {
+    color:var(--muted);font-size:10px;
+    font-weight:800;letter-spacing:2px;
 }
 
-#dashboard { display: none; }
-#registerPanel { display: none; }
+.logout-btn {
+    border:1px solid rgba(255,60,172,.5);
+    color:#ff9bd4;background:rgba(255,60,172,.09);
+    border-radius:6px;padding:11px 18px;
+    font-size:11px;font-weight:900;
+}
 
+.section-heading {
+    display:flex;align-items:center;justify-content:space-between;
+    gap:12px;margin:20px 0;
+}
+
+.section-heading h2 {
+    font-family:'Barlow Condensed',sans-serif;
+    font-size:32px;margin:0;letter-spacing:1px;
+}
+.section-heading h2 span { color:var(--pink); }
+
+/* SCOREBOARD */
+
+.score-card {
+    position:relative;overflow:hidden;
+    border:1px solid rgba(155,92,255,.5);
+    border-radius:18px;
+    background:linear-gradient(115deg,rgba(43,24,65,.98),rgba(20,11,35,.99));
+    box-shadow:0 18px 60px rgba(0,0,0,.35),0 0 30px rgba(155,92,255,.09);
+}
+
+.score-card::before {
+    content:"";position:absolute;
+    width:300px;height:300px;top:-160px;left:40%;
+    border-radius:50%;background:rgba(255,60,172,.13);
+    filter:blur(60px);
+}
+
+.score-top {
+    position:relative;display:flex;
+    justify-content:space-between;align-items:center;
+    flex-wrap:wrap;gap:12px;padding:18px 24px;
+    border-bottom:1px solid var(--border);
+}
+
+.match-name {
+    color:#e7d9f5;font-size:11px;
+    font-weight:900;letter-spacing:2px;
+}
+
+.live-label {
+    padding:8px 13px;border:1px solid rgba(255,60,172,.4);
+    border-radius:30px;color:#ff91cf;
+    background:rgba(255,60,172,.08);
+    font-size:10px;font-weight:900;
+}
+
+.score-body {
+    position:relative;display:grid;
+    grid-template-columns:1fr auto 1fr;
+    align-items:center;gap:20px;
+    text-align:center;padding:38px 4%;
+}
+
+.team-photo {
+    width:110px;height:76px;object-fit:cover;
+    border-radius:10px;border:1px solid rgba(255,255,255,.2);
+    margin-bottom:12px;box-shadow:0 8px 25px rgba(0,0,0,.3);
+}
+
+.team-flag { font-size:36px; }
+
+.team-name {
+    font-family:'Barlow Condensed',sans-serif;
+    font-size:28px;font-weight:900;letter-spacing:1px;
+}
+
+.score-number {
+    font-family:'Barlow Condensed',sans-serif;
+    font-size:clamp(48px,7vw,78px);
+    line-height:1;font-weight:900;margin:13px 0;
+    color:var(--cyan);
+    text-shadow:0 0 22px rgba(50,230,226,.22);
+}
+
+.score-number small { color:#e0c6ff;font-size:28px; }
+
+.score-meta { color:var(--muted);font-size:11px;letter-spacing:1px; }
+
+.vs {
+    font-family:'Barlow Condensed',sans-serif;
+    font-size:35px;font-weight:900;color:var(--pink);
+    text-shadow:0 0 25px rgba(255,60,172,.4);
+}
+
+/* AUSTRALIA BOWLING FIGURES */
+
+.bowling-status {
+    display:inline-block;margin:8px 0 15px;
+    padding:7px 12px;border-radius:30px;
+    color:var(--cyan);background:rgba(50,230,226,.10);
+    border:1px solid rgba(50,230,226,.3);
+    font-size:10px;font-weight:900;letter-spacing:1px;
+}
+
+.bowling-grid {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:9px;margin-top:10px;text-align:left;
+}
+
+.bowling-stat {
+    background:rgba(155,92,255,.13);
+    border:1px solid rgba(155,92,255,.28);
+    border-radius:9px;padding:10px 12px;
+}
+
+.bowling-stat:nth-child(2),
+.bowling-stat:nth-child(4) {
+    background:rgba(255,60,172,.09);
+    border-color:rgba(255,60,172,.25);
+}
+
+.bowling-value {
+    display:block;font-family:'Barlow Condensed',sans-serif;
+    font-size:27px;font-weight:900;color:var(--cyan);
+}
+
+.bowling-stat:nth-child(2) .bowling-value,
+.bowling-stat:nth-child(4) .bowling-value { color:#ff75bd; }
+
+.bowling-label {
+    display:block;color:#d8c9e9;
+    font-size:9px;font-weight:800;
+    letter-spacing:.7px;margin-top:2px;
+}
+
+.score-bottom {
+    position:relative;display:flex;
+    justify-content:center;flex-wrap:wrap;gap:30px;
+    padding:18px;border-top:1px solid var(--border);
+    color:#d5c5e8;font-size:12px;
+}
+
+.score-bottom strong { color:var(--cyan); }
+
+/* GALLERY */
+
+.gallery-heading {
+    margin:38px 0 18px;display:flex;
+    justify-content:space-between;align-items:center;
+    flex-wrap:wrap;gap:10px;
+}
+
+.gallery-heading h2 {
+    font-family:'Barlow Condensed',sans-serif;font-size:30px;margin:0;
+}
+.gallery-heading h2 span { color:var(--pink); }
+
+.gallery-grid {
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;
+}
+
+.gallery-card {
+    min-height:210px;overflow:hidden;position:relative;
+    border-radius:13px;border:1px solid var(--border);
+    background:#211331;
+}
+
+.gallery-card img {
+    width:100%;height:230px;object-fit:cover;
+    display:block;transition:transform .5s;
+}
+.gallery-card:hover img { transform:scale(1.07); }
+
+.gallery-overlay {
+    position:absolute;inset:40% 0 0;
+    display:flex;align-items:end;padding:17px;
+    background:linear-gradient(transparent,rgba(12,5,22,.95));
+}
+
+.gallery-overlay strong {
+    font-family:'Barlow Condensed',sans-serif;
+    font-size:24px;letter-spacing:1px;
+}
+
+/* PANELS */
+
+.content-grid {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:19px;margin-top:30px;
+}
+
+.panel {
+    min-width:0;padding:24px;border-radius:14px;
+    border:1px solid var(--border);
+    background:linear-gradient(145deg,rgba(42,25,61,.97),rgba(22,12,36,.98));
+    box-shadow:0 12px 35px rgba(0,0,0,.22);transition:.25s;
+}
+
+.panel:hover {
+    transform:translateY(-3px);
+    border-color:rgba(50,230,226,.5);
+    box-shadow:0 15px 40px rgba(0,0,0,.3);
+}
+
+.panel-title {
+    display:flex;align-items:center;gap:10px;
+    font-family:'Barlow Condensed',sans-serif;
+    font-size:25px;margin:0 0 18px;text-transform:uppercase;
+}
+.panel-title span:last-child { color:var(--pink); }
+
+.panel-icon {
+    width:37px;height:37px;border-radius:9px;
+    display:grid;place-items:center;
+    background:rgba(155,92,255,.2);font-size:18px;
+}
+
+.panel p { color:var(--muted);font-size:12px;line-height:1.8; }
+
+.status-line {
+    display:flex;justify-content:space-between;gap:10px;
+    padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07);
+    font-size:12px;
+}
+.status-line strong { color:var(--cyan); }
+
+.updates-box,.chat-box,.leaderboard-box {
+    max-height:270px;overflow-y:auto;padding-right:5px;
+}
+
+.update-item,.chat-item,.leader-item {
+    padding:12px;margin-bottom:9px;
+    border-left:3px solid var(--purple);
+    border-radius:5px;background:rgba(255,255,255,.045);
+    color:#e5d8f1;font-size:12px;line-height:1.6;
+    overflow-wrap:anywhere;
+}
+
+.chat-item strong { color:var(--cyan); }
+
+.field {
+    width:100%;padding:14px;margin:7px 0;
+    color:white;background:#160d24;
+    border:1px solid rgba(155,92,255,.35);
+    border-radius:7px;outline:none;
+}
+
+.field:focus {
+    border-color:var(--cyan);
+    box-shadow:0 0 15px rgba(50,230,226,.12);
+}
+
+.field::placeholder { color:#a998ba; }
+select.field option { background:#211331;color:white; }
+
+.action-btn {
+    width:100%;padding:14px;margin-top:9px;
+    border:none;border-radius:7px;
+    background:linear-gradient(100deg,var(--purple),var(--pink),var(--cyan));
+    color:#170b25;font-size:11px;font-weight:900;
+    letter-spacing:1.2px;text-transform:uppercase;transition:.2s;
+}
+
+.action-btn:hover {
+    transform:translateY(-2px);
+    box-shadow:0 8px 25px rgba(255,60,172,.25);
+}
+
+.output-box {
+    min-height:45px;margin-top:12px;padding:13px;
+    border:1px solid rgba(50,230,226,.2);
+    border-radius:7px;background:rgba(155,92,255,.08);
+    color:#e7dcf5;font-size:12px;line-height:1.8;
+    white-space:pre-wrap;overflow-wrap:anywhere;
+}
+
+.full-panel { grid-column:1/-1; }
+
+footer {
+    padding:30px 15px;text-align:center;
+    border-top:1px solid var(--border);
+    color:#ad9cbe;font-size:10px;letter-spacing:2px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:850px) {
+    .gallery-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+@media(max-width:650px) {
+    .topbar { min-height:66px;padding:0 4%; }
+    .brand-name { font-size:23px; }
+    .brand-icon { width:38px;height:38px; }
+    .nav-label { display:none; }
+    .hero { min-height:410px;padding:65px 6%; }
+    .hero h1 { font-size:68px; }
+    main { padding:25px 4% 50px; }
+    .content-grid { grid-template-columns:1fr; }
+    .full-panel { grid-column:auto; }
+    .score-body { gap:8px;padding:28px 8px; }
+    .team-photo { width:75px;height:60px; }
+    .team-name { font-size:20px; }
+    .score-number { font-size:45px; }
+    .score-number small { font-size:18px; }
+    .vs { font-size:25px; }
+    .score-bottom { gap:14px; }
+    .gallery-grid { grid-template-columns:1fr; }
+    .gallery-card img { height:210px; }
+    .auth-card { padding:27px 22px; }
+    .bowling-grid { gap:6px; }
+    .bowling-stat { padding:8px; }
+    .bowling-value { font-size:23px; }
+    .bowling-label { font-size:8px; }
+}
 </style>
 </head>
 
 <body>
 
-<h1>🏏 Krikbuzz Live</h1>
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-icon">K</div>
+        <div class="brand-name">KRIKBUZZ <span>LIVE</span></div>
+    </div>
+    <div class="nav-right">
+        <div class="nav-label">BEYOND THE BOUNDARY</div>
+        <div class="live-pill"><span class="live-dot"></span>LIVE CENTRE</div>
+    </div>
+</header>
 
-<!-- LOGIN SECTION -->
+<section class="hero" id="heroSection">
+    <div class="hero-content">
+        <div class="eyebrow">THE GAME. THE GLORY. THE MOMENT.</div>
+        <h1>OWN THE<br><span>GAME.</span></h1>
+        <p>
+            Every run matters. Every wicket changes the game.
+            Experience cricket with live match updates, AI-powered
+            insights and a community of passionate fans.
+        </p>
+        <div class="hero-tags">
+            <div class="tag">LIVE MATCH CENTRE</div>
+            <div class="tag">AI COMMENTARY</div>
+            <div class="tag">FAN PREDICTIONS</div>
+        </div>
+        <div class="hero-line"></div>
+    </div>
+</section>
 
-<div id="loginPanel" class="auth-card">
+<section id="loginPanel" class="auth-screen">
+    <div class="auth-card">
+        <div class="eyebrow">WELCOME TO THE GAME</div>
+        <h2>ENTER THE <span>ARENA</span></h2>
+        <div class="auth-subtitle">
+            Login to access your cricket command centre.
+            Every ball has a story. Be part of it.
+        </div>
+        <input class="field" id="loginUsername" placeholder="Username" autocomplete="username">
+        <input class="field" id="loginPassword" type="password" placeholder="Password" autocomplete="current-password">
+        <button class="action-btn" onclick="login()">LOGIN TO KRIKBUZZ →</button>
+        <div id="loginMessage" class="message"></div>
+        <div class="auth-switch">
+            New to Krikbuzz?
+            <button onclick="showRegister()">CREATE FAN ACCOUNT</button>
+        </div>
+    </div>
+</section>
 
-    <h2>Welcome Back!</h2>
-    <p class="muted">Sign in to your Krikbuzz Live account</p>
+<section id="registerPanel" class="auth-screen hidden">
+    <div class="auth-card">
+        <div class="eyebrow">JOIN THE CRICKET COMMUNITY</div>
+        <h2>JOIN THE <span>ARENA</span></h2>
+        <div class="auth-subtitle">Create your fan account and experience the match centre.</div>
+        <input class="field" id="registerUsername" placeholder="Choose username" autocomplete="username">
+        <input class="field" id="registerPassword" type="password" placeholder="Choose password" autocomplete="new-password">
+        <button class="action-btn" onclick="register()">CREATE FAN ACCOUNT →</button>
+        <div id="registerMessage" class="message"></div>
+        <div class="auth-switch">
+            Already registered?
+            <button onclick="showLogin()">BACK TO LOGIN</button>
+        </div>
+    </div>
+</section>
 
-    <input type="text" id="loginUsername"
-           placeholder="Username" autocomplete="username">
+<main id="dashboard" class="hidden">
 
-    <input type="password" id="loginPassword"
-           placeholder="Password" autocomplete="current-password">
-
-    <button onclick="login()">Login</button>
-
-    <p class="muted">New to Krikbuzz Live?</p>
-
-    <button onclick="showRegister()">Create Fan Account</button>
-
-    <p id="loginMessage" class="auth-message"></p>
-
-    <p class="muted">Fans and Admins can sign in here.</p>
-</div>
-
-<!-- REGISTRATION SECTION -->
-
-<div id="registerPanel" class="auth-card">
-
-    <h2>Create Fan Account</h2>
-    <p class="muted">Join the Krikbuzz Live community!</p>
-
-    <input type="text" id="registerUsername"
-           placeholder="Choose username" autocomplete="username">
-
-    <input type="password" id="registerPassword"
-           placeholder="Create password (minimum 8 characters)"
-           autocomplete="new-password">
-
-    <button onclick="register()">Register</button>
-    <button onclick="showLogin()">Back to Login</button>
-
-    <p id="registerMessage" class="auth-message"></p>
-</div>
-
-<!-- AUTHENTICATED DASHBOARD -->
-
-<div id="dashboard">
-
-    <div class="topbar">
-        <p id="welcomeMessage"></p>
-        <p id="roleMessage" class="muted"></p>
-        <button onclick="logout()">Logout</button>
+    <div class="dashboard-top">
+        <div>
+            <div class="eyebrow">YOUR CRICKET COMMAND CENTRE</div>
+            <div class="welcome">WELCOME, <span id="welcomeMessage">FAN</span></div>
+            <div id="roleMessage" class="section-caption">MATCH DAY. EVERY DAY.</div>
+        </div>
+        <button class="logout-btn" onclick="logout()">LOGOUT ↗</button>
     </div>
 
-    <div class="card">
-        <h2>Live Scoreboard</h2>
-        <p>India vs Australia</p>
+    <div class="section-heading">
+        <h2>THE <span>LIVE</span> MATCH</h2>
+        <div class="section-caption">MATCH CENTRE / 01</div>
+    </div>
 
-        <div class="score">
-            <span id="runs">156</span> /
-            <span id="wickets">3</span>
+    <section class="score-card">
+        <div class="score-top">
+            <div class="match-name">INTERNATIONAL CRICKET • INDIA VS AUSTRALIA</div>
+            <div class="live-label"><span class="live-dot"></span>LIVE SIMULATION</div>
         </div>
 
-        <div class="score-details">
-            <p>Overs: <span id="overs">18.2</span></p>
-            <p>Run Rate: <span id="runRate">8.50</span></p>
+        <div class="score-body">
+            <div>
+                <img class="team-photo"
+                     src="https://images.mykhel.com/img/2024/06/india-team-photo1-1718335212.jpg"
+                     alt="India cricket team"
+                     onerror="this.style.display='none'">
+                <div class="team-flag">🇮🇳</div>
+                <div class="team-name">INDIA</div>
+                <div class="score-number">
+                    <span id="runs">156</span><small>/<span id="wickets">3</span></small>
+                </div>
+                <div class="score-meta">LIVE BATTING SCORE</div>
+            </div>
+
+            <div class="vs">VS</div>
+
+            <div>
+                <img class="team-photo"
+                     src="https://commons.wikimedia.org/wiki/Special:FilePath/Australian%20cricket%20team%20at%20drinks%20break%20at%20Perth%20Stadium%2C%20First%20Test%20Australia%20versus%20West%20Indies%2C%202%20December%202022%2001.jpg"
+                     alt="Australia cricket team"
+                     onerror="this.style.display='none'">
+                <div class="team-flag">🇦🇺</div>
+                <div class="team-name">AUSTRALIA</div>
+                <div class="bowling-status">● LIVE BOWLING</div>
+
+                <div class="bowling-grid">
+                    <div class="bowling-stat">
+                        <span class="bowling-value" id="ausOvers">18.2</span>
+                        <span class="bowling-label">OVERS BOWLED</span>
+                    </div>
+                    <div class="bowling-stat">
+                        <span class="bowling-value" id="ausRuns">156</span>
+                        <span class="bowling-label">RUNS CONCEDED</span>
+                    </div>
+                    <div class="bowling-stat">
+                        <span class="bowling-value" id="ausWickets">3</span>
+                        <span class="bowling-label">WICKETS TAKEN*</span>
+                    </div>
+                    <div class="bowling-stat">
+                        <span class="bowling-value" id="ausEconomy">8.50</span>
+                        <span class="bowling-label">ECONOMY RATE</span>
+                    </div>
+                </div>
+                <div class="score-meta" style="margin-top:10px">THE AUSSIES • FIELDING</div>
+            </div>
         </div>
 
-        <p id="scoreStatus">Loading score...</p>
+        <div class="score-bottom">
+            <div>INDIA OVERS: <strong id="overs">18.2</strong></div>
+            <div>RUN RATE: <strong id="runRate">8.50</strong></div>
+            <div>STATUS: <strong id="scoreStatus">LIVE</strong></div>
+        </div>
+    </section>
+
+    <p style="color:#bba9ce;font-size:10px;margin-top:10px">
+        *Bowling wickets are derived from India's wicket count in this match simulation.
+    </p>
+
+    <div class="gallery-heading">
+        <h2>INSIDE THE <span>GAME</span></h2>
+        <div class="section-caption">CRICKET ACTION / TEAM MOMENTS</div>
     </div>
 
-    <div class="card">
-        <h2>WebSocket Connection</h2>
-        <p id="connection">Connecting...</p>
-        <p>Last Sequence: <span id="sequence">0</span></p>
+    <section class="gallery-grid">
+        <div class="gallery-card">
+            <img src="https://images.mykhel.com/img/2024/06/india-team-photo1-1718335212.jpg"
+                 alt="India cricket team" onerror="this.parentElement.style.display='none'">
+            <div class="gallery-overlay"><strong>TEAM INDIA 🇮🇳</strong></div>
+        </div>
+        <div class="gallery-card">
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Australian%20cricket%20team%20at%20drinks%20break%20at%20Perth%20Stadium%2C%20First%20Test%20Australia%20versus%20West%20Indies%2C%202%20December%202022%2001.jpg"
+                 alt="Australian cricket team" onerror="this.parentElement.style.display='none'">
+            <div class="gallery-overlay"><strong>TEAM AUSTRALIA 🇦🇺</strong></div>
+        </div>
+        <div class="gallery-card">
+            <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Nitish%20Kumar%20Reddy%20BGT%202024%20%28cropped%29.jpg"
+                 alt="India Australia cricket match action" onerror="this.parentElement.style.display='none'">
+            <div class="gallery-overlay"><strong>ON THE FIELD 🏏</strong></div>
+        </div>
+    </section>
+
+    <div class="content-grid">
+
+        <section class="panel">
+            <h3 class="panel-title"><span class="panel-icon">📡</span> MATCH <span>CONNECTION</span></h3>
+            <div class="status-line"><span>WebSocket</span><strong id="connection">Connecting...</strong></div>
+            <div class="status-line"><span>Last Sequence</span><strong id="sequence">0</strong></div>
+            <p>Real-time match updates and reconnect status.</p>
+        </section>
+
+        <section class="panel">
+            <h3 class="panel-title"><span class="panel-icon">🏏</span> BALL BY <span>BALL</span></h3>
+            <div class="updates-box" id="updates">
+                <div class="update-item">Waiting for match updates...</div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h3 class="panel-title"><span class="panel-icon">🎙️</span> AI <span>COMMENTARY</span></h3>
+            <p>Get AI-powered commentary for a match moment.</p>
+            <input class="field" id="ballInput" placeholder="Describe the ball or match moment">
+            <button class="action-btn" onclick="generateCommentary()">GENERATE COMMENTARY</button>
+            <div id="commentary" class="output-box">Your commentary will appear here.</div>
+        </section>
+
+        <section class="panel">
+            <h3 class="panel-title"><span class="panel-icon">🤖</span> ASK THE MATCH <span>AI</span></h3>
+            <p>Ask a question about the match and get an AI response.</p>
+            <input class="field" id="matchQuestion" placeholder="Ask about the match...">
+            <button class="action-btn" onclick="askMatch()">ASK AI ASSISTANT</button>
+            <div id="askAnswer" class="output-box">Your answer will appear here.</div>
+        </section>
+
+        <section class="panel">
+            <h3 class="panel-title"><span class="panel-icon">💬</span> FAN <span>ZONE</span></h3>
+            <p>Connect with fellow fans and share your match reactions.</p>
+            <input class="field" id="userName" placeholder="Your display name">
+            <div class="chat-box" id="chatMessages">
+                <div class="chat-item">Welcome to the fan zone!</div>
+            </div>
+            <input class="field" id="chatInput" placeholder="Share your reaction...">
+            <button class="action-btn" onclick="sendChat()">SEND MESSAGE</button>
+        </section>
+
+        <section class="panel">
+            <h3 class="panel-title"><span class="panel-icon">🎯</span> MATCH <span>PREDICTIONS</span></h3>
+            <p>Make your prediction and compete with other fans.</p>
+            <input class="field" id="predictionUser" placeholder="Your username">
+            <select class="field" id="predictedTeam">
+                <option value="">Choose your predicted winner</option>
+                <option value="India">India 🇮🇳</option>
+                <option value="Australia">Australia 🇦🇺</option>
+            </select>
+            <button class="action-btn" onclick="submitPrediction()">SUBMIT PREDICTION</button>
+            <div id="predictionStatus" class="output-box">Your prediction status will appear here.</div>
+        </section>
+
+        <section class="panel full-panel">
+            <h3 class="panel-title"><span class="panel-icon">🏆</span> FAN <span>LEADERBOARD</span></h3>
+            <div class="leaderboard-box" id="leaderboard">
+                <div class="leader-item">Loading leaderboard...</div>
+            </div>
+        </section>
+
     </div>
+</main>
 
-    <div class="card">
-        <h2>Live Updates</h2>
-        <div id="updates"></div>
-    </div>
-
-    <div class="card">
-        <h2>AI Cricket Commentary</h2>
-
-        <input type="text" id="ballInput"
-               placeholder="Enter ball details...">
-
-        <button onclick="generateCommentary()">
-            Generate Commentary
-        </button>
-
-        <p id="commentary">AI commentary will appear here.</p>
-    </div>
-
-    <div class="card">
-        <h2>Ask the Match - AI Assistant</h2>
-
-        <p>Ask anything about the India vs Australia match!</p>
-
-        <input type="text" id="matchQuestion"
-               placeholder="Example: Which teams are playing?">
-
-        <button onclick="askMatch()">Ask AI</button>
-
-        <h3>AI Answer</h3>
-        <p id="askAnswer">Your AI answer will appear here.</p>
-    </div>
-
-    <div class="card">
-        <h2>Fan Chat</h2>
-
-        <p>Logged in as: <strong id="chatUsername"></strong></p>
-
-        <input type="hidden" id="userName">
-
-        <input type="text" id="chatInput"
-               placeholder="Type your message...">
-
-        <button onclick="sendChat()">Send Message</button>
-
-        <h3>Match Discussion</h3>
-        <div id="chatMessages"></div>
-    </div>
-
-    <div class="card">
-        <h2>Match Predictions</h2>
-
-        <p>Logged in as: <strong id="predictionUsername"></strong></p>
-
-        <input type="hidden" id="predictionUser">
-
-        <select id="predictedTeam">
-            <option value="">Select winning team</option>
-            <option value="India">India</option>
-            <option value="Australia">Australia</option>
-        </select>
-
-        <button onclick="submitPrediction()">
-            Submit Prediction
-        </button>
-
-        <p id="predictionStatus"></p>
-    </div>
-
-    <div class="card">
-        <h2>Prediction Leaderboard</h2>
-
-        <div id="leaderboard">Loading leaderboard...</div>
-
-        <button onclick="loadLeaderboard()">
-            Refresh Leaderboard
-        </button>
-    </div>
-
-</div>
+<footer>
+    KRIKBUZZ LIVE • BEYOND THE BOUNDARY • MADE FOR CRICKET FANS
+</footer>
 
 <script>
-
-// GLOBAL VARIABLES
-
-// IMPORTANT: Do not restore an old sequence from Local Storage.
 let lastSequence = 0;
-
-let totalRuns = 156;
-let totalWickets = 3;
-let totalBalls = 110;
-let currentRunRate = 8.50;
-
-let currentUsername = "";
-let currentRole = "";
-
 let socket = null;
 let reconnectTimer = null;
 let scoreTimer = null;
 let chatTimer = null;
-
-let dashboardStarted = false;
-let loggedIn = false;
-
-document.getElementById("sequence").textContent = "0";
-
-// LOGIN / REGISTRATION
-
-function showRegister() {
-    document.getElementById("loginPanel").style.display = "none";
-    document.getElementById("registerPanel").style.display = "block";
-}
+let currentUsername = "";
 
 function showLogin() {
-    document.getElementById("registerPanel").style.display = "none";
-    document.getElementById("loginPanel").style.display = "block";
+    document.getElementById("loginPanel").classList.remove("hidden");
+    document.getElementById("registerPanel").classList.add("hidden");
+}
+
+function showRegister() {
+    document.getElementById("loginPanel").classList.add("hidden");
+    document.getElementById("registerPanel").classList.remove("hidden");
+}
+
+function showDashboard(username, role) {
+    currentUsername = username || "Fan";
+
+    document.getElementById("loginPanel").classList.add("hidden");
+    document.getElementById("registerPanel").classList.add("hidden");
+    document.getElementById("heroSection").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+
+    document.getElementById("welcomeMessage").textContent =
+        currentUsername.toUpperCase();
+
+    document.getElementById("roleMessage").textContent =
+        "YOUR ROLE: " + (role || "FAN");
+
+    document.getElementById("userName").value = currentUsername;
+    document.getElementById("predictionUser").value = currentUsername;
+
+    startDashboard();
 }
 
 async function login() {
-
-    const username =
-        document.getElementById("loginUsername").value.trim();
-
-    const password =
-        document.getElementById("loginPassword").value;
-
-    const message =
-        document.getElementById("loginMessage");
+    const username = document.getElementById("loginUsername").value.trim();
+    const password = document.getElementById("loginPassword").value;
+    const message = document.getElementById("loginMessage");
 
     if (!username || !password) {
-        message.textContent = "Enter username and password.";
+        message.textContent = "Please enter your username and password.";
         return;
     }
 
-    message.textContent = "Signing in...";
+    message.textContent = "Logging in...";
 
     try {
-
         const response = await fetch("/api/auth/login", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                username: username,
-                password: password
-            })
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({username,password})
         });
 
-        const result = await response.text();
+        const data = await response.json().catch(() => ({}));
 
         if (!response.ok) {
-            message.textContent = result;
+            message.textContent = data.message || data.error ||
+                "Invalid username or password.";
             return;
         }
 
-        await checkSession();
+        showDashboard(data.username || username, data.role || "FAN");
 
     } catch (error) {
-        message.textContent = "Login error: " + error.message;
+        message.textContent = "Unable to connect to the server.";
     }
 }
 
 async function register() {
-
-    const username =
-        document.getElementById("registerUsername").value.trim();
-
-    const password =
-        document.getElementById("registerPassword").value;
-
-    const message =
-        document.getElementById("registerMessage");
+    const username = document.getElementById("registerUsername").value.trim();
+    const password = document.getElementById("registerPassword").value;
+    const message = document.getElementById("registerMessage");
 
     if (!username || !password) {
-        message.textContent = "Enter username and password.";
-        return;
-    }
-
-    if (password.length < 8) {
-        message.textContent =
-            "Password must contain at least 8 characters.";
+        message.textContent = "Please enter a username and password.";
         return;
     }
 
     message.textContent = "Creating your account...";
 
     try {
-
         const response = await fetch("/api/auth/signup", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                username: username,
-                password: password
-            })
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({username,password})
         });
 
-        const result = await response.text();
+        const data = await response.json().catch(() => ({}));
 
-        message.textContent = result;
-
-        if (response.ok) {
-            document.getElementById("loginUsername").value = username;
-            document.getElementById("loginPassword").value = "";
-            setTimeout(showLogin, 1200);
+        if (!response.ok) {
+            message.textContent = data.message || data.error ||
+                "Registration failed.";
+            return;
         }
 
+        message.textContent = "Account created successfully! Please login.";
+        showLogin();
+
     } catch (error) {
-        message.textContent = "Registration error: " + error.message;
+        message.textContent = "Unable to connect to the server.";
     }
 }
-
-// SESSION CHECK
 
 async function checkSession() {
-
     try {
-
         const response = await fetch("/api/auth/me");
 
-        if (!response.ok) {
-            return false;
+        if (response.ok) {
+            const data = await response.json();
+
+            if (data && data.username) {
+                showDashboard(data.username, data.role || "FAN");
+                return;
+            }
         }
-
-        const user = await response.json();
-
-        currentUsername = user.username;
-        currentRole = user.role;
-        loggedIn = true;
-
-        document.getElementById("loginPanel").style.display = "none";
-        document.getElementById("registerPanel").style.display = "none";
-        document.getElementById("dashboard").style.display = "block";
-
-        document.getElementById("welcomeMessage").textContent =
-            "Welcome, " + currentUsername + "!";
-
-        document.getElementById("roleMessage").textContent =
-            "Account Role: " + currentRole;
-
-        document.getElementById("chatUsername").textContent =
-            currentUsername;
-
-        document.getElementById("predictionUsername").textContent =
-            currentUsername;
-
-        document.getElementById("userName").value = currentUsername;
-        document.getElementById("predictionUser").value = currentUsername;
-
-        if (!dashboardStarted) {
-            dashboardStarted = true;
-            startDashboard();
-        }
-
-        return true;
-
     } catch (error) {
-        console.error("Session check failed:", error);
-        return false;
+        console.log("No active session.");
     }
-}
 
-// LOGOUT
+    showLogin();
+}
 
 async function logout() {
-
     try {
-
-        await fetch("/api/auth/logout", {
-            method: "POST"
-        });
-
+        await fetch("/api/auth/logout", {method:"POST"});
     } catch (error) {
-        console.error("Logout request failed:", error);
+        console.log(error);
     }
 
-    loggedIn = false;
-    dashboardStarted = false;
+    stopDashboard();
 
-    if (socket) {
-        socket.onclose = null;
-        socket.close();
-        socket = null;
-    }
-
-    clearTimeout(reconnectTimer);
-    clearInterval(scoreTimer);
-    clearInterval(chatTimer);
-
-    document.getElementById("dashboard").style.display = "none";
-    document.getElementById("loginPanel").style.display = "block";
-    document.getElementById("registerPanel").style.display = "none";
-
+    document.getElementById("dashboard").classList.add("hidden");
+    document.getElementById("heroSection").classList.remove("hidden");
+    document.getElementById("loginUsername").value = "";
     document.getElementById("loginPassword").value = "";
-    document.getElementById("loginMessage").textContent =
-        "You have logged out successfully.";
+
+    showLogin();
 }
 
-// SCOREBOARD
+/* UPDATE INDIA SCORE AND AUSTRALIA BOWLING FIGURES */
+
+function updateAustraliaBowling(data) {
+    const runs = Number(data.runs ?? 0);
+    const wickets = Number(data.wickets ?? 0);
+    const overs = data.overs ?? "0.0";
+    const runRate = Number(data.runRate ?? 0);
+
+    document.getElementById("ausRuns").textContent = runs;
+    document.getElementById("ausWickets").textContent = wickets;
+    document.getElementById("ausOvers").textContent = overs;
+    document.getElementById("ausEconomy").textContent = runRate.toFixed(2);
+}
 
 async function loadScore() {
-
-    if (!loggedIn) return;
-
     try {
-
-        const response = await fetch(
-            "/api/score?t=" + Date.now(),
-            { cache: "no-store" }
-        );
-
-        if (!response.ok) {
-            throw new Error("Score API failed");
-        }
+        const response = await fetch("/api/score");
+        if (!response.ok) return;
 
         const data = await response.json();
 
-        totalRuns = Number(data.runs);
-        totalWickets = Number(data.wickets);
-        currentRunRate = Number(data.runRate);
+        if (data.runs !== undefined)
+            document.getElementById("runs").textContent = data.runs;
 
-        const parts = String(data.overs).split(".");
+        if (data.wickets !== undefined)
+            document.getElementById("wickets").textContent = data.wickets;
 
-        totalBalls =
-            Number(parts[0]) * 6 + Number(parts[1]);
+        if (data.overs !== undefined)
+            document.getElementById("overs").textContent = data.overs;
 
-        updateScore();
+        if (data.runRate !== undefined)
+            document.getElementById("runRate").textContent = data.runRate;
 
-        document.getElementById("scoreStatus").textContent =
-            data.status;
+        if (data.status !== undefined)
+            document.getElementById("scoreStatus").textContent = data.status;
+
+        updateAustraliaBowling(data);
 
     } catch (error) {
-
-        document.getElementById("scoreStatus").textContent =
-            "Unable to load score";
+        console.log("Score update unavailable.", error);
     }
 }
 
-function updateScore() {
-
-    const completedOvers = Math.floor(totalBalls / 6);
-    const remainingBalls = totalBalls % 6;
-
-    document.getElementById("runs").textContent = totalRuns;
-    document.getElementById("wickets").textContent = totalWickets;
-
-    document.getElementById("overs").textContent =
-        completedOvers + "." + remainingBalls;
-
-    document.getElementById("runRate").textContent =
-        currentRunRate.toFixed(2);
-}
-
-// WEBSOCKET
-
 function connectWebSocket() {
+    if (socket && (
+        socket.readyState === WebSocket.OPEN ||
+        socket.readyState === WebSocket.CONNECTING
+    )) return;
 
-    if (!loggedIn) return;
+    const protocol = location.protocol === "https:" ? "wss://" : "ws://";
+    const url = protocol + location.host + "/ws?since=" + lastSequence;
 
-    const protocol =
-        location.protocol === "https:" ? "wss:" : "ws:";
-
-    socket = new WebSocket(
-        protocol + "//" + location.host +
-        "/ws?since=" + lastSequence
-    );
+    socket = new WebSocket(url);
 
     socket.onopen = function() {
-
-        document.getElementById("connection").textContent =
-            "Connected to Krikbuzz Live!";
+        document.getElementById("connection").textContent = "CONNECTED";
+        document.getElementById("connection").style.color = "#32e6e2";
     };
 
-    socket.onmessage = async function(event) {
-
+    socket.onmessage = function(event) {
         const message = event.data;
-        const match = message.match(/SEQ:(\d+)/);
+        const sequenceMatch = message.match(/SEQ:(\d+)/);
 
-        if (match) {
+        if (sequenceMatch) {
+            const sequenceNumber = Number(sequenceMatch[1]);
 
-            const newSequence = Number(match[1]);
+            if (sequenceNumber <= lastSequence) return;
 
-            if (newSequence <= lastSequence) return;
-
-            lastSequence = newSequence;
-
-            // Keep sequence in memory only.
-            // Do not save an outdated sequence in Local Storage.
-
-            document.getElementById("sequence").textContent =
-                lastSequence;
+            lastSequence = sequenceNumber;
+            document.getElementById("sequence").textContent = lastSequence;
         }
 
-        const update = document.createElement("p");
-        update.textContent = message;
+        const updateBox = document.getElementById("updates");
+        const item = document.createElement("div");
+        item.className = "update-item";
+        item.textContent = message;
 
-        document.getElementById("updates").prepend(update);
+        updateBox.prepend(item);
 
-        if (message.includes("BALL UPDATE")) {
-
-            await loadScore();
-
-            const output =
-                document.getElementById("commentary");
-
-            output.textContent =
-                "Generating automatic AI commentary...";
-
-            try {
-
-                const response = await fetch(
-                    "/api/matches/1/commentary",
-                    {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
-                        body: JSON.stringify({
-                            ball: message
-                        })
-                    }
-                );
-
-                const result = await response.text();
-
-                if (!response.ok) throw new Error(result);
-
-                output.textContent = result;
-
-            } catch (error) {
-
-                output.textContent =
-                    "AI Commentary error: " + error.message;
-            }
+        while (updateBox.children.length > 30) {
+            updateBox.removeChild(updateBox.lastChild);
         }
+
+        if (message.includes("BALL UPDATE")) loadScore();
     };
 
     socket.onclose = function() {
+        document.getElementById("connection").textContent = "RECONNECTING...";
+        document.getElementById("connection").style.color = "#ff3cac";
 
-        if (!loggedIn) return;
-
-        document.getElementById("connection").textContent =
-            "Disconnected. Reconnecting...";
-
-        reconnectTimer = setTimeout(connectWebSocket, 3000);
+        if (!reconnectTimer) {
+            reconnectTimer = setTimeout(() => {
+                reconnectTimer = null;
+                connectWebSocket();
+            }, 3000);
+        }
     };
 
     socket.onerror = function() {
-        socket.close();
+        document.getElementById("connection").textContent = "CONNECTION ISSUE";
     };
 }
 
-// MANUAL AI COMMENTARY
-
 async function generateCommentary() {
+    const input = document.getElementById("ballInput").value.trim();
+    const output = document.getElementById("commentary");
 
-    const ball =
-        document.getElementById("ballInput").value.trim();
-
-    const output =
-        document.getElementById("commentary");
-
-    if (!ball) {
-        output.textContent = "Please enter ball details.";
+    if (!input) {
+        output.textContent = "Please describe a ball or match moment first.";
         return;
     }
 
     output.textContent = "Generating AI commentary...";
 
     try {
+        const response = await fetch("/api/matches/1/commentary", {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({ball:input})
+        });
 
-        const response = await fetch(
-            "/api/matches/1/commentary",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({ ball: ball })
-            }
-        );
+        const data = await response.json().catch(() => ({}));
 
-        const result = await response.text();
-
-        if (!response.ok) throw new Error(result);
-
-        output.textContent = result;
+        output.textContent = data.commentary || data.message ||
+            data.response || data.error || "No commentary response received.";
 
     } catch (error) {
-
-        output.textContent =
-            "Error generating commentary: " + error.message;
+        output.textContent = "Unable to connect to AI commentary.";
     }
 }
 
-// ASK THE MATCH
-
 async function askMatch() {
-
-    const question =
-        document.getElementById("matchQuestion").value.trim();
-
-    const output =
-        document.getElementById("askAnswer");
+    const question = document.getElementById("matchQuestion").value.trim();
+    const output = document.getElementById("askAnswer");
 
     if (!question) {
         output.textContent = "Please enter your question.";
         return;
     }
 
-    output.textContent = "AI is checking the match...";
+    output.textContent = "The Match AI is thinking...";
 
     try {
+        const response = await fetch("/api/matches/1/ask", {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({question})
+        });
 
-        const scoreResponse = await fetch(
-            "/api/score?t=" + Date.now(),
-            { cache: "no-store" }
-        );
+        const data = await response.json().catch(() => ({}));
 
-        if (!scoreResponse.ok) {
-            throw new Error("Unable to get live score");
-        }
-
-        const score = await scoreResponse.json();
-
-        if (/current|live|present|now|score|runs|wickets|overs|run rate/i.test(question)) {
-
-            output.textContent =
-                "Current Match Score\n" +
-                score.team + " " +
-                score.runs + "/" +
-                score.wickets +
-                "\nOpponent: " + score.opponent +
-                "\nOvers: " + score.overs +
-                "\nRun Rate: " + score.runRate +
-                "\nStatus: " + score.status;
-
-            return;
-        }
-
-        const response = await fetch(
-            "/api/matches/1/ask",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    question: question
-                })
-            }
-        );
-
-        const result = await response.text();
-
-        if (!response.ok) throw new Error(result);
-
-        output.textContent = result;
+        output.textContent = data.answer || data.response ||
+            data.message || data.error || "No answer received.";
 
     } catch (error) {
-
-        output.textContent =
-            "Ask the Match error: " + error.message;
+        output.textContent = "Unable to connect to Match AI.";
     }
 }
 
-// FAN CHAT
+/* CHAT */
 
 async function loadChat() {
-
-    if (!loggedIn) return;
-
     try {
-
         const response = await fetch("/api/matches/1/chat");
-
-        if (!response.ok) throw new Error("Chat request failed");
+        if (!response.ok) return;
 
         const messages = await response.json();
+        const box = document.getElementById("chatMessages");
 
-        const chatBox =
-            document.getElementById("chatMessages");
+        box.replaceChildren();
 
-        chatBox.innerHTML = "";
-
-        messages.forEach(function(message) {
-
-            const p = document.createElement("p");
-            p.textContent = message;
-
-            chatBox.appendChild(p);
+        messages.forEach(message => {
+            const item = document.createElement("div");
+            item.className = "chat-item";
+            item.textContent = message;
+            box.appendChild(item);
         });
 
-        chatBox.scrollTop = chatBox.scrollHeight;
+        box.scrollTop = box.scrollHeight;
 
     } catch (error) {
-        console.error("Unable to load chat", error);
+        console.log("Chat loading error:", error);
     }
 }
 
 async function sendChat() {
+    const userName =
+        document.getElementById("userName").value.trim() || currentUsername;
 
     const message =
         document.getElementById("chatInput").value.trim();
 
-    if (!message) {
-        alert("Enter a message!");
-        return;
-    }
+    if (!message) return;
 
     try {
-
-        const response = await fetch(
-            "/api/matches/1/chat",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    userName: currentUsername,
-                    message: message
-                })
-            }
-        );
+        const response = await fetch("/api/matches/1/chat", {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({userName,message})
+        });
 
         const result = await response.text();
 
-        alert(result);
-
-        if (response.ok) {
-            document.getElementById("chatInput").value = "";
-            loadChat();
+        if (!response.ok || result !== "Message sent successfully!") {
+            alert(result || "Unable to send message.");
+            return;
         }
 
+        document.getElementById("chatInput").value = "";
+        await loadChat();
+
     } catch (error) {
-        alert("Unable to send message: " + error.message);
+        alert("Unable to connect to Fan Chat.");
     }
 }
 
-// MATCH PREDICTIONS
+/* PREDICTIONS */
 
 async function submitPrediction() {
+    const userName =
+        document.getElementById("predictionUser").value.trim() || currentUsername;
 
     const predictedTeam =
         document.getElementById("predictedTeam").value;
 
-    const status =
-        document.getElementById("predictionStatus");
+    const output = document.getElementById("predictionStatus");
 
     if (!predictedTeam) {
-        status.textContent = "Please select a team.";
+        output.textContent = "Please choose your predicted winner.";
         return;
     }
 
-    status.textContent = "Submitting prediction...";
+    output.textContent = "Submitting prediction...";
 
     try {
-
-        const response = await fetch(
-            "/api/matches/1/predictions",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    userName: currentUsername,
-                    predictedTeam: predictedTeam
-                })
-            }
-        );
+        const response = await fetch("/api/matches/1/predictions", {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({userName,predictedTeam})
+        });
 
         const result = await response.text();
 
-        status.textContent = result;
-
-        if (response.ok) {
-            loadLeaderboard();
-        }
-
-    } catch (error) {
-
-        status.textContent =
-            "Unable to submit prediction: " + error.message;
-    }
-}
-
-// LEADERBOARD
-
-async function loadLeaderboard() {
-
-    if (!loggedIn) return;
-
-    const board =
-        document.getElementById("leaderboard");
-
-    try {
-
-        const response = await fetch(
-            "/api/matches/1/leaderboard"
-        );
-
-        if (!response.ok) throw new Error("Leaderboard failed");
-
-        const data = await response.json();
-
-        board.innerHTML = "";
-
-        const teams = Object.entries(data);
-
-        if (teams.length === 0) {
-            board.textContent = "No predictions yet.";
+        if (!response.ok) {
+            output.textContent = result;
             return;
         }
 
-        teams.sort((a, b) => b[1] - a[1]);
-
-        teams.forEach(function(item) {
-
-            const p = document.createElement("p");
-
-            p.textContent =
-                item[0] + " - " + item[1] + " predictions";
-
-            board.appendChild(p);
-        });
+        output.textContent = result;
+        await loadLeaderboard();
 
     } catch (error) {
-
-        board.textContent = "Unable to load leaderboard.";
+        output.textContent = "Unable to submit prediction.";
     }
 }
 
-// START DASHBOARD AFTER SUCCESSFUL LOGIN
+async function loadLeaderboard() {
+    try {
+        const response = await fetch("/api/matches/1/leaderboard");
+        if (!response.ok) return;
+
+        const data = await response.json();
+        const box = document.getElementById("leaderboard");
+
+        box.replaceChildren();
+
+        const entries = Object.entries(data);
+
+        if (entries.length === 0) {
+            box.textContent = "No leaderboard entries yet. Submit a prediction to join!";
+            return;
+        }
+
+        entries.sort((a,b) => b[1] - a[1]);
+
+        entries.forEach((entry,index) => {
+            const item = document.createElement("div");
+            item.className = "leader-item";
+            item.textContent =
+                (index + 1) + ". " + entry[0] +
+                " — " + entry[1] + " prediction(s)";
+            box.appendChild(item);
+        });
+
+    } catch (error) {
+        console.log("Leaderboard loading error:", error);
+    }
+}
 
 function startDashboard() {
+    stopDashboard();
 
-    // Start every new dashboard session from sequence zero.
     lastSequence = 0;
-
     document.getElementById("sequence").textContent = "0";
-    document.getElementById("updates").innerHTML = "";
 
     loadScore();
     loadChat();
     loadLeaderboard();
     connectWebSocket();
 
-    scoreTimer = setInterval(loadScore, 3000);
-    chatTimer = setInterval(loadChat, 3000);
+    scoreTimer = setInterval(loadScore,5000);
+    chatTimer = setInterval(loadChat,5000);
 }
 
-// CHECK EXISTING SESSION WHEN PAGE OPENS
+function stopDashboard() {
+    if (scoreTimer) clearInterval(scoreTimer);
+    if (chatTimer) clearInterval(chatTimer);
+    if (reconnectTimer) clearTimeout(reconnectTimer);
 
-window.addEventListener("DOMContentLoaded", async function() {
+    scoreTimer = null;
+    chatTimer = null;
+    reconnectTimer = null;
 
-    const authenticated = await checkSession();
-
-    if (!authenticated) {
-        document.getElementById("loginPanel").style.display = "block";
-        document.getElementById("registerPanel").style.display = "none";
-        document.getElementById("dashboard").style.display = "none";
+    if (socket) {
+        socket.onclose = null;
+        socket.close();
+        socket = null;
     }
+}
 
-});
-
+document.addEventListener("DOMContentLoaded",checkSession);
 </script>
 
-</body>
+</body>git add -v -- "src/main/resources/static/index.html"
+
 </html>
