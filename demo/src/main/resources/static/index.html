@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Krikbuzz Live | Cricket Centre</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+    background: #101820;
+    color: white;
+}
+
+h1 {
+    color: #00e676;
+    text-align: center;
+}
+
+h2 { color: #00e676; }
+
+.card {
+    background: #1c2b36;
+    padding: 20px;
+    margin: 20px auto;
+    border-radius: 12px;
+    max-width: 700px;
+}
+
+input, select {
+    padding: 12px;
+    width: 100%;
+    max-width: 450px;
+    border-radius: 6px;
+    border: none;
+    margin: 8px 0;
+    background: #f4f7f8;
+}
+
+button {
+    background: #00c853;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 5px;
+    font-weight: bold;
+}
+
+button:hover { background: #00a844; }
+
+.score {
+    font-size: 32px;
+    font-weight: bold;
+    color: #00e676;
+}
+
+.score-details {
+    display: flex;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+#commentary, #askAnswer {
+    color: #00e676;
+    line-height: 1.6;
+}
+
+#updates p, #chatMessages p, #leaderboard p {
+    background: #263744;
+    padding: 10px;
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+}
+
+#chatMessages {
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+#askAnswer {
+    background: #263744;
+    padding: 12px;
+    border-radius: 6px;
+    min-height: 30px;
+}
+
+.auth-card {
+    max-width: 450px;
+    text-align: center;
+    margin: 35px auto;
+    padding: 30px;
+    background: #1c2b36;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px #0005;
+}
+
+.auth-card input {
+    display: block;
+    margin: 12px auto;
+    width: 100%;
+}
+
+.auth-card button {
+    width: 45%;
+}
+
+.auth-message {
+    min-height: 25px;
+    color: #00e676;
+    overflow-wrap: anywhere;
+}
+
+.muted {
+    color: #b0bec5;
+    font-size: 14px;
+}
+
+.topbar {
+    max-width: 700px;
+    margin: 15px auto;
+    text-align: center;
+    background: #1c2b36;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+#dashboard { display: none; }
+#registerPanel { display: none; }
+
+</style>
+</head>
+
+<body>
+
+<h1>🏏 Krikbuzz Live</h1>
+
+<!-- LOGIN SECTION -->
+
+<div id="loginPanel" class="auth-card">
+
+    <h2>Welcome Back!</h2>
+    <p class="muted">Sign in to your Krikbuzz Live account</p>
+
+    <input type="text" id="loginUsername"
+           placeholder="Username" autocomplete="username">
+
+    <input type="password" id="loginPassword"
+           placeholder="Password" autocomplete="current-password">
+
+    <button onclick="login()">Login</button>
+
+    <p class="muted">New to Krikbuzz Live?</p>
+
+    <button onclick="showRegister()">Create Fan Account</button>
+
+    <p id="loginMessage" class="auth-message"></p>
+
+    <p class="muted">Fans and Admins can sign in here.</p>
+</div>
+
+<!-- REGISTRATION SECTION -->
+
+<div id="registerPanel" class="auth-card">
+
+    <h2>Create Fan Account</h2>
+    <p class="muted">Join the Krikbuzz Live community!</p>
+
+    <input type="text" id="registerUsername"
+           placeholder="Choose username" autocomplete="username">
+
+    <input type="password" id="registerPassword"
+           placeholder="Create password (minimum 8 characters)"
+           autocomplete="new-password">
+
+    <button onclick="register()">Register</button>
+    <button onclick="showLogin()">Back to Login</button>
+
+    <p id="registerMessage" class="auth-message"></p>
+</div>
+
+<!-- AUTHENTICATED DASHBOARD -->
+
+<div id="dashboard">
+
+    <div class="topbar">
+        <p id="welcomeMessage"></p>
+        <p id="roleMessage" class="muted"></p>
+        <button onclick="logout()">Logout</button>
+    </div>
+
+    <div class="card">
+        <h2>Live Scoreboard</h2>
+        <p>India vs Australia</p>
+
+        <div class="score">
+            <span id="runs">156</span> /
+            <span id="wickets">3</span>
+        </div>
+
+        <div class="score-details">
+            <p>Overs: <span id="overs">18.2</span></p>
+            <p>Run Rate: <span id="runRate">8.50</span></p>
+        </div>
+
+        <p id="scoreStatus">Loading score...</p>
+    </div>
+
+    <div class="card">
+        <h2>WebSocket Connection</h2>
+        <p id="connection">Connecting...</p>
+        <p>Last Sequence: <span id="sequence">0</span></p>
+    </div>
+
+    <div class="card">
+        <h2>Live Updates</h2>
+        <div id="updates"></div>
+    </div>
+
+    <div class="card">
+        <h2>AI Cricket Commentary</h2>
+
+        <input type="text" id="ballInput"
+               placeholder="Enter ball details...">
+
+        <button onclick="generateCommentary()">
+            Generate Commentary
+        </button>
+
+        <p id="commentary">AI commentary will appear here.</p>
+    </div>
+
+    <div class="card">
+        <h2>Ask the Match - AI Assistant</h2>
+
+        <p>Ask anything about the India vs Australia match!</p>
+
+        <input type="text" id="matchQuestion"
+               placeholder="Example: Which teams are playing?">
+
+        <button onclick="askMatch()">Ask AI</button>
+
+        <h3>AI Answer</h3>
+        <p id="askAnswer">Your AI answer will appear here.</p>
+    </div>
+
+    <div class="card">
+        <h2>Fan Chat</h2>
+
+        <p>Logged in as: <strong id="chatUsername"></strong></p>
+
+        <input type="hidden" id="userName">
+
+        <input type="text" id="chatInput"
+               placeholder="Type your message...">
+
+        <button onclick="sendChat()">Send Message</button>
+
+        <h3>Match Discussion</h3>
+        <div id="chatMessages"></div>
+    </div>
+
+    <div class="card">
+        <h2>Match Predictions</h2>
+
+        <p>Logged in as: <strong id="predictionUsername"></strong></p>
+
+        <input type="hidden" id="predictionUser">
+
+        <select id="predictedTeam">
+            <option value="">Select winning team</option>
+            <option value="India">India</option>
+            <option value="Australia">Australia</option>
+        </select>
+
+        <button onclick="submitPrediction()">
+            Submit Prediction
+        </button>
+
+        <p id="predictionStatus"></p>
+    </div>
+
+    <div class="card">
+        <h2>Prediction Leaderboard</h2>
+
+        <div id="leaderboard">Loading leaderboard...</div>
+
+        <button onclick="loadLeaderboard()">
+            Refresh Leaderboard
+        </button>
+    </div>
+
+</div>
+
+<script>
+
+// GLOBAL VARIABLES
+
+// IMPORTANT: Do not restore an old sequence from Local Storage.
+let lastSequence = 0;
+
+let totalRuns = 156;
+let totalWickets = 3;
+let totalBalls = 110;
+let currentRunRate = 8.50;
+
+let currentUsername = "";
+let currentRole = "";
+
+let socket = null;
+let reconnectTimer = null;
+let scoreTimer = null;
+let chatTimer = null;
+
+let dashboardStarted = false;
+let loggedIn = false;
+
+document.getElementById("sequence").textContent = "0";
+
+// LOGIN / REGISTRATION
+
+function showRegister() {
+    document.getElementById("loginPanel").style.display = "none";
+    document.getElementById("registerPanel").style.display = "block";
+}
+
+function showLogin() {
+    document.getElementById("registerPanel").style.display = "none";
+    document.getElementById("loginPanel").style.display = "block";
+}
+
+async function login() {
+
+    const username =
+        document.getElementById("loginUsername").value.trim();
+
+    const password =
+        document.getElementById("loginPassword").value;
+
+    const message =
+        document.getElementById("loginMessage");
+
+    if (!username || !password) {
+        message.textContent = "Enter username and password.";
+        return;
+    }
+
+    message.textContent = "Signing in...";
+
+    try {
+
+        const response = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                username: username,
+                password: password
+            })
+        });
+
+        const result = await response.text();
+
+        if (!response.ok) {
+            message.textContent = result;
+            return;
+        }
+
+        await checkSession();
+
+    } catch (error) {
+        message.textContent = "Login error: " + error.message;
+    }
+}
+
+async function register() {
+
+    const username =
+        document.getElementById("registerUsername").value.trim();
+
+    const password =
+        document.getElementById("registerPassword").value;
+
+    const message =
+        document.getElementById("registerMessage");
+
+    if (!username || !password) {
+        message.textContent = "Enter username and password.";
+        return;
+    }
+
+    if (password.length < 8) {
+        message.textContent =
+            "Password must contain at least 8 characters.";
+        return;
+    }
+
+    message.textContent = "Creating your account...";
+
+    try {
+
+        const response = await fetch("/api/auth/signup", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                username: username,
+                password: password
+            })
+        });
+
+        const result = await response.text();
+
+        message.textContent = result;
+
+        if (response.ok) {
+            document.getElementById("loginUsername").value = username;
+            document.getElementById("loginPassword").value = "";
+            setTimeout(showLogin, 1200);
+        }
+
+    } catch (error) {
+        message.textContent = "Registration error: " + error.message;
+    }
+}
+
+// SESSION CHECK
+
+async function checkSession() {
+
+    try {
+
+        const response = await fetch("/api/auth/me");
+
+        if (!response.ok) {
+            return false;
+        }
+
+        const user = await response.json();
+
+        currentUsername = user.username;
+        currentRole = user.role;
+        loggedIn = true;
+
+        document.getElementById("loginPanel").style.display = "none";
+        document.getElementById("registerPanel").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+
+        document.getElementById("welcomeMessage").textContent =
+            "Welcome, " + currentUsername + "!";
+
+        document.getElementById("roleMessage").textContent =
+            "Account Role: " + currentRole;
+
+        document.getElementById("chatUsername").textContent =
+            currentUsername;
+
+        document.getElementById("predictionUsername").textContent =
+            currentUsername;
+
+        document.getElementById("userName").value = currentUsername;
+        document.getElementById("predictionUser").value = currentUsername;
+
+        if (!dashboardStarted) {
+            dashboardStarted = true;
+            startDashboard();
+        }
+
+        return true;
+
+    } catch (error) {
+        console.error("Session check failed:", error);
+        return false;
+    }
+}
+
+// LOGOUT
+
+async function logout() {
+
+    try {
+
+        await fetch("/api/auth/logout", {
+            method: "POST"
+        });
+
+    } catch (error) {
+        console.error("Logout request failed:", error);
+    }
+
+    loggedIn = false;
+    dashboardStarted = false;
+
+    if (socket) {
+        socket.onclose = null;
+        socket.close();
+        socket = null;
+    }
+
+    clearTimeout(reconnectTimer);
+    clearInterval(scoreTimer);
+    clearInterval(chatTimer);
+
+    document.getElementById("dashboard").style.display = "none";
+    document.getElementById("loginPanel").style.display = "block";
+    document.getElementById("registerPanel").style.display = "none";
+
+    document.getElementById("loginPassword").value = "";
+    document.getElementById("loginMessage").textContent =
+        "You have logged out successfully.";
+}
+
+// SCOREBOARD
+
+async function loadScore() {
+
+    if (!loggedIn) return;
+
+    try {
+
+        const response = await fetch(
+            "/api/score?t=" + Date.now(),
+            { cache: "no-store" }
+        );
+
+        if (!response.ok) {
+            throw new Error("Score API failed");
+        }
+
+        const data = await response.json();
+
+        totalRuns = Number(data.runs);
+        totalWickets = Number(data.wickets);
+        currentRunRate = Number(data.runRate);
+
+        const parts = String(data.overs).split(".");
+
+        totalBalls =
+            Number(parts[0]) * 6 + Number(parts[1]);
+
+        updateScore();
+
+        document.getElementById("scoreStatus").textContent =
+            data.status;
+
+    } catch (error) {
+
+        document.getElementById("scoreStatus").textContent =
+            "Unable to load score";
+    }
+}
+
+function updateScore() {
+
+    const completedOvers = Math.floor(totalBalls / 6);
+    const remainingBalls = totalBalls % 6;
+
+    document.getElementById("runs").textContent = totalRuns;
+    document.getElementById("wickets").textContent = totalWickets;
+
+    document.getElementById("overs").textContent =
+        completedOvers + "." + remainingBalls;
+
+    document.getElementById("runRate").textContent =
+        currentRunRate.toFixed(2);
+}
+
+// WEBSOCKET
+
+function connectWebSocket() {
+
+    if (!loggedIn) return;
+
+    const protocol =
+        location.protocol === "https:" ? "wss:" : "ws:";
+
+    socket = new WebSocket(
+        protocol + "//" + location.host +
+        "/ws?since=" + lastSequence
+    );
+
+    socket.onopen = function() {
+
+        document.getElementById("connection").textContent =
+            "Connected to Krikbuzz Live!";
+    };
+
+    socket.onmessage = async function(event) {
+
+        const message = event.data;
+        const match = message.match(/SEQ:(\d+)/);
+
+        if (match) {
+
+            const newSequence = Number(match[1]);
+
+            if (newSequence <= lastSequence) return;
+
+            lastSequence = newSequence;
+
+            // Keep sequence in memory only.
+            // Do not save an outdated sequence in Local Storage.
+
+            document.getElementById("sequence").textContent =
+                lastSequence;
+        }
+
+        const update = document.createElement("p");
+        update.textContent = message;
+
+        document.getElementById("updates").prepend(update);
+
+        if (message.includes("BALL UPDATE")) {
+
+            await loadScore();
+
+            const output =
+                document.getElementById("commentary");
+
+            output.textContent =
+                "Generating automatic AI commentary...";
+
+            try {
+
+                const response = await fetch(
+                    "/api/matches/1/commentary",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            ball: message
+                        })
+                    }
+                );
+
+                const result = await response.text();
+
+                if (!response.ok) throw new Error(result);
+
+                output.textContent = result;
+
+            } catch (error) {
+
+                output.textContent =
+                    "AI Commentary error: " + error.message;
+            }
+        }
+    };
+
+    socket.onclose = function() {
+
+        if (!loggedIn) return;
+
+        document.getElementById("connection").textContent =
+            "Disconnected. Reconnecting...";
+
+        reconnectTimer = setTimeout(connectWebSocket, 3000);
+    };
+
+    socket.onerror = function() {
+        socket.close();
+    };
+}
+
+// MANUAL AI COMMENTARY
+
+async function generateCommentary() {
+
+    const ball =
+        document.getElementById("ballInput").value.trim();
+
+    const output =
+        document.getElementById("commentary");
+
+    if (!ball) {
+        output.textContent = "Please enter ball details.";
+        return;
+    }
+
+    output.textContent = "Generating AI commentary...";
+
+    try {
+
+        const response = await fetch(
+            "/api/matches/1/commentary",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ ball: ball })
+            }
+        );
+
+        const result = await response.text();
+
+        if (!response.ok) throw new Error(result);
+
+        output.textContent = result;
+
+    } catch (error) {
+
+        output.textContent =
+            "Error generating commentary: " + error.message;
+    }
+}
+
+// ASK THE MATCH
+
+async function askMatch() {
+
+    const question =
+        document.getElementById("matchQuestion").value.trim();
+
+    const output =
+        document.getElementById("askAnswer");
+
+    if (!question) {
+        output.textContent = "Please enter your question.";
+        return;
+    }
+
+    output.textContent = "AI is checking the match...";
+
+    try {
+
+        const scoreResponse = await fetch(
+            "/api/score?t=" + Date.now(),
+            { cache: "no-store" }
+        );
+
+        if (!scoreResponse.ok) {
+            throw new Error("Unable to get live score");
+        }
+
+        const score = await scoreResponse.json();
+
+        if (/current|live|present|now|score|runs|wickets|overs|run rate/i.test(question)) {
+
+            output.textContent =
+                "Current Match Score\n" +
+                score.team + " " +
+                score.runs + "/" +
+                score.wickets +
+                "\nOpponent: " + score.opponent +
+                "\nOvers: " + score.overs +
+                "\nRun Rate: " + score.runRate +
+                "\nStatus: " + score.status;
+
+            return;
+        }
+
+        const response = await fetch(
+            "/api/matches/1/ask",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    question: question
+                })
+            }
+        );
+
+        const result = await response.text();
+
+        if (!response.ok) throw new Error(result);
+
+        output.textContent = result;
+
+    } catch (error) {
+
+        output.textContent =
+            "Ask the Match error: " + error.message;
+    }
+}
+
+// FAN CHAT
+
+async function loadChat() {
+
+    if (!loggedIn) return;
+
+    try {
+
+        const response = await fetch("/api/matches/1/chat");
+
+        if (!response.ok) throw new Error("Chat request failed");
+
+        const messages = await response.json();
+
+        const chatBox =
+            document.getElementById("chatMessages");
+
+        chatBox.innerHTML = "";
+
+        messages.forEach(function(message) {
+
+            const p = document.createElement("p");
+            p.textContent = message;
+
+            chatBox.appendChild(p);
+        });
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+    } catch (error) {
+        console.error("Unable to load chat", error);
+    }
+}
+
+async function sendChat() {
+
+    const message =
+        document.getElementById("chatInput").value.trim();
+
+    if (!message) {
+        alert("Enter a message!");
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            "/api/matches/1/chat",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    userName: currentUsername,
+                    message: message
+                })
+            }
+        );
+
+        const result = await response.text();
+
+        alert(result);
+
+        if (response.ok) {
+            document.getElementById("chatInput").value = "";
+            loadChat();
+        }
+
+    } catch (error) {
+        alert("Unable to send message: " + error.message);
+    }
+}
+
+// MATCH PREDICTIONS
+
+async function submitPrediction() {
+
+    const predictedTeam =
+        document.getElementById("predictedTeam").value;
+
+    const status =
+        document.getElementById("predictionStatus");
+
+    if (!predictedTeam) {
+        status.textContent = "Please select a team.";
+        return;
+    }
+
+    status.textContent = "Submitting prediction...";
+
+    try {
+
+        const response = await fetch(
+            "/api/matches/1/predictions",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    userName: currentUsername,
+                    predictedTeam: predictedTeam
+                })
+            }
+        );
+
+        const result = await response.text();
+
+        status.textContent = result;
+
+        if (response.ok) {
+            loadLeaderboard();
+        }
+
+    } catch (error) {
+
+        status.textContent =
+            "Unable to submit prediction: " + error.message;
+    }
+}
+
+// LEADERBOARD
+
+async function loadLeaderboard() {
+
+    if (!loggedIn) return;
+
+    const board =
+        document.getElementById("leaderboard");
+
+    try {
+
+        const response = await fetch(
+            "/api/matches/1/leaderboard"
+        );
+
+        if (!response.ok) throw new Error("Leaderboard failed");
+
+        const data = await response.json();
+
+        board.innerHTML = "";
+
+        const teams = Object.entries(data);
+
+        if (teams.length === 0) {
+            board.textContent = "No predictions yet.";
+            return;
+        }
+
+        teams.sort((a, b) => b[1] - a[1]);
+
+        teams.forEach(function(item) {
+
+            const p = document.createElement("p");
+
+            p.textContent =
+                item[0] + " - " + item[1] + " predictions";
+
+            board.appendChild(p);
+        });
+
+    } catch (error) {
+
+        board.textContent = "Unable to load leaderboard.";
+    }
+}
+
+// START DASHBOARD AFTER SUCCESSFUL LOGIN
+
+function startDashboard() {
+
+    // Start every new dashboard session from sequence zero.
+    lastSequence = 0;
+
+    document.getElementById("sequence").textContent = "0";
+    document.getElementById("updates").innerHTML = "";
+
+    loadScore();
+    loadChat();
+    loadLeaderboard();
+    connectWebSocket();
+
+    scoreTimer = setInterval(loadScore, 3000);
+    chatTimer = setInterval(loadChat, 3000);
+}
+
+// CHECK EXISTING SESSION WHEN PAGE OPENS
+
+window.addEventListener("DOMContentLoaded", async function() {
+
+    const authenticated = await checkSession();
+
+    if (!authenticated) {
+        document.getElementById("loginPanel").style.display = "block";
+        document.getElementById("registerPanel").style.display = "none";
+        document.getElementById("dashboard").style.display = "none";
+    }
+
+});
+
+</script>
+
+</body>
+</html>
