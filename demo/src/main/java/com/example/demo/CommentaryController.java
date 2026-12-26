@@ -45,7 +45,14 @@ public class CommentaryController {
             + "Generate short, natural live cricket commentary for: "
             + ball;
 
-        return callGemini(prompt);
+        ResponseEntity<String> aiResponse = callGemini(prompt);
+
+        if (aiResponse.getStatusCode().is2xxSuccessful()) {
+            return aiResponse;
+        }
+
+        return ResponseEntity.ok(
+                createFallbackCommentary(ball));
     }
 
     @PostMapping("/api/matches/{id}/ask")
@@ -63,7 +70,7 @@ public class CommentaryController {
         Map<String, Object> score = broadcaster.getLiveScore();
 
         String matchContext =
-            "Current live match information: "
+            "Current match information: "
             + "Team: " + score.get("team")
             + ", Opponent: " + score.get("opponent")
             + ", Runs: " + score.get("runs")
@@ -75,12 +82,73 @@ public class CommentaryController {
         String prompt =
             "You are Krikbuzz Live AI Match Assistant. "
             + matchContext
-            + " Answer the user's cricket question using this live "
-            + "match information. Do not invent statistics. "
+            + " Answer the user's cricket question using this match "
+            + "information. Do not invent statistics. "
             + "If information is unavailable, say so. "
             + "User question: " + question;
 
-        return callGemini(prompt);
+        ResponseEntity<String> aiResponse = callGemini(prompt);
+
+        if (aiResponse.getStatusCode().is2xxSuccessful()) {
+            return aiResponse;
+        }
+
+        return ResponseEntity.ok(
+                createFallbackAnswer(question, score));
+    }
+
+    private String createFallbackCommentary(String ball) {
+
+        String details = ball.toLowerCase();
+
+        if (details.contains("six") || details.contains("6 runs")) {
+            return "What a magnificent six! The batter sends it "
+                    + "over the boundary. The crowd is on its feet! "
+                    + "(Backup commentary: AI temporarily unavailable.)";
+        }
+
+        if (details.contains("four") || details.contains("4 runs")) {
+            return "Beautifully played! The ball races to the "
+                    + "boundary for four runs. "
+                    + "(Backup commentary: AI temporarily unavailable.)";
+        }
+
+        if (details.contains("wicket") || details.contains("out")) {
+            return "Huge moment in the match! A wicket falls and "
+                    + "the bowling team celebrates. "
+                    + "(Backup commentary: AI temporarily unavailable.)";
+        }
+
+        if (details.contains("dot")) {
+            return "Excellent delivery! No run scored. "
+                    + "The bowler keeps the pressure on. "
+                    + "(Backup commentary: AI temporarily unavailable.)";
+        }
+
+        return "The latest ball has been delivered. The match "
+                + "continues with every run and delivery counting. "
+                + "(Backup commentary: AI temporarily unavailable.)";
+    }
+
+    private String createFallbackAnswer(
+            String question,
+            Map<String, Object> score) {
+
+        return "Krikbuzz Live Match Update\n\n"
+                + "AI service is temporarily unavailable because "
+                + "of its usage limit.\n\n"
+                + "Current match information:\n"
+                + "Team: " + score.get("team") + "\n"
+                + "Opponent: " + score.get("opponent") + "\n"
+                + "Score: " + score.get("runs") + "/"
+                + score.get("wickets") + "\n"
+                + "Overs: " + score.get("overs") + "\n"
+                + "Run rate: " + score.get("runRate") + "\n"
+                + "Status: " + score.get("status") + "\n\n"
+                + "Your question: " + question + "\n\n"
+                + "This is the latest available match information. "
+                + "A detailed AI analysis will be available when "
+                + "the AI service becomes available again.";
     }
 
     private ResponseEntity<String> callGemini(String prompt) {
@@ -135,13 +203,19 @@ public class CommentaryController {
             return ResponseEntity.ok(answer);
 
         } catch (HttpStatusCodeException e) {
+            System.out.println(
+                    "Gemini unavailable. HTTP status: "
+                    + e.getStatusCode());
+
             return ResponseEntity.status(e.getStatusCode())
-                    .body("Gemini API error: "
-                            + e.getResponseBodyAsString());
+                    .body("Gemini temporarily unavailable");
 
         } catch (Exception e) {
+            System.out.println(
+                    "Gemini connection error: " + e.getMessage());
+
             return ResponseEntity.internalServerError()
-                    .body("Error: " + e.getMessage());
+                    .body("Gemini temporarily unavailable");
         }
     }
 }

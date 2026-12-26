@@ -727,7 +727,7 @@ footer {
 
         <section class="panel">
             <h3 class="panel-title"><span class="panel-icon">🎙️</span> AI <span>COMMENTARY</span></h3>
-            <p>AI commentary is generated automatically for every new ball. You can also request commentary manually.</p>
+            <p>Automatic commentary uses Gemini when available and backup commentary when its usage limit is reached. You can also request commentary manually.</p>
             <input class="field" id="ballInput" placeholder="Describe the ball or match moment">
             <button class="action-btn" onclick="generateCommentary()">GENERATE COMMENTARY</button>
             <div id="commentary" class="output-box">Waiting for the next ball update...</div>
@@ -735,7 +735,7 @@ footer {
 
         <section class="panel">
             <h3 class="panel-title"><span class="panel-icon">🤖</span> ASK THE MATCH <span>AI</span></h3>
-            <p>Ask a question about the match and get an AI response.</p>
+            <p>Ask a question about the match and get an AI response or a current-score backup.</p>
             <input class="field" id="matchQuestion" placeholder="Ask about the match...">
             <button class="action-btn" onclick="askMatch()">ASK AI ASSISTANT</button>
             <div id="askAnswer" class="output-box">Your answer will appear here.</div>
@@ -787,10 +787,11 @@ let scoreTimer = null;
 let chatTimer = null;
 let currentUsername = "";
 
-/* AUTOMATIC AI COMMENTARY QUEUE */
+/* AUTOMATIC COMMENTARY QUEUE */
 let commentaryQueue = [];
 let commentaryProcessing = false;
 let lastCommentarySequence = 0;
+let commentaryRequestVersion = 0;
 
 function showLogin() {
     document.getElementById("loginPanel").classList.remove("hidden");
@@ -968,10 +969,9 @@ async function loadScore() {
     }
 }
 
-/* ADD A NEW BALL EVENT TO THE COMMENTARY QUEUE */
+/* AUTOMATIC COMMENTARY QUEUE */
 function enqueueAutomaticCommentary(ballMessage, sequenceNumber) {
     if (!ballMessage || !sequenceNumber) return;
-
     if (sequenceNumber <= lastCommentarySequence) return;
 
     lastCommentarySequence = sequenceNumber;
@@ -981,10 +981,18 @@ function enqueueAutomaticCommentary(ballMessage, sequenceNumber) {
         sequence: sequenceNumber
     });
 
+    /*
+       Keep only the latest two waiting events.
+       This prevents a large backlog if Gemini is slow.
+    */
+    while (commentaryQueue.length > 2) {
+        commentaryQueue.shift();
+    }
+
     processCommentaryQueue();
 }
 
-/* PROCESS GEMINI REQUESTS ONE AT A TIME */
+/* PROCESS ONE COMMENTARY REQUEST AT A TIME */
 async function processCommentaryQueue() {
     if (commentaryProcessing) return;
 
@@ -994,12 +1002,15 @@ async function processCommentaryQueue() {
 
     while (commentaryQueue.length > 0) {
         const ballEvent = commentaryQueue.shift();
+        const requestVersion = commentaryRequestVersion;
 
-        if (!document.getElementById("dashboard").classList.contains("hidden")) {
-            output.textContent =
-                "AI is generating commentary for ball update #" +
-                ballEvent.sequence + "...";
+        if (document.getElementById("dashboard").classList.contains("hidden")) {
+            continue;
         }
+
+        output.textContent =
+            "Generating commentary for ball update #" +
+            ballEvent.sequence + "...";
 
         try {
             const response = await fetch("/api/matches/1/commentary", {
@@ -1010,26 +1021,32 @@ async function processCommentaryQueue() {
 
             const commentary = await response.text();
 
+            if (requestVersion !== commentaryRequestVersion) {
+                continue;
+            }
+
             if (!response.ok) {
                 output.textContent =
-                    "Automatic AI commentary error: " + commentary;
+                    "Commentary service temporarily unavailable. " +
+                    "Please try again later.";
                 continue;
             }
 
             if (commentary && commentary.trim()) {
                 output.textContent =
                     commentary.trim() +
-                    "\n\n— AI Commentary | Ball Update #" +
+                    "\n\n— Krikbuzz Live | Ball Update #" +
                     ballEvent.sequence;
             } else {
                 output.textContent =
-                    "The AI returned an empty commentary response.";
+                    "No commentary was returned.";
             }
 
         } catch (error) {
-            output.textContent =
-                "Unable to generate automatic commentary: " +
-                error.message;
+            if (requestVersion === commentaryRequestVersion) {
+                output.textContent =
+                    "Connection issue. Please try again.";
+            }
         }
     }
 
@@ -1078,7 +1095,6 @@ function connectWebSocket() {
             updateBox.removeChild(updateBox.lastChild);
         }
 
-        /* AUTOMATIC COMMENTARY FOR EVERY NEW BALL */
         if (message.includes("BALL UPDATE")) {
             loadScore();
 
@@ -1105,7 +1121,7 @@ function connectWebSocket() {
     };
 }
 
-/* MANUAL COMMENTARY BUTTON */
+/* MANUAL COMMENTARY */
 async function generateCommentary() {
     const input = document.getElementById("ballInput").value.trim();
     const output = document.getElementById("commentary");
@@ -1115,7 +1131,16 @@ async function generateCommentary() {
         return;
     }
 
-    output.textContent = "Generating AI commentary...";
+    /*
+       A manual request takes priority over queued automatic
+       commentary in the display.
+    */
+    commentaryRequestVersion++;
+    commentaryQueue = [];
+
+    const requestVersion = commentaryRequestVersion;
+
+    output.textContent = "Generating commentary...";
 
     try {
         const response = await fetch("/api/matches/1/commentary", {
@@ -1126,16 +1151,21 @@ async function generateCommentary() {
 
         const commentary = await response.text();
 
+        if (requestVersion !== commentaryRequestVersion) return;
+
         if (!response.ok) {
-            output.textContent = "AI Error: " + commentary;
+            output.textContent =
+                "Commentary service temporarily unavailable.";
             return;
         }
 
-        output.textContent = commentary || "Empty commentary response.";
+        output.textContent =
+            commentary || "No commentary was returned.";
 
     } catch (error) {
-        output.textContent =
-            "Unable to connect to AI: " + error.message;
+        if (requestVersion === commentaryRequestVersion) {
+            output.textContent = "Unable to connect to commentary service.";
+        }
     }
 }
 
@@ -1149,7 +1179,7 @@ async function askMatch() {
         return;
     }
 
-    output.textContent = "The Match AI is thinking...";
+    output.textContent = "Checking the match information...";
 
     try {
         const response = await fetch("/api/matches/1/ask", {
@@ -1161,20 +1191,21 @@ async function askMatch() {
         const answer = await response.text();
 
         if (!response.ok) {
-            output.textContent = "AI Error: " + answer;
+            output.textContent =
+                "Match assistant temporarily unavailable.";
             return;
         }
 
-        output.textContent = answer || "Empty response received.";
+        output.textContent =
+            answer || "No answer was returned.";
 
     } catch (error) {
         output.textContent =
-            "Unable to connect to Match AI: " + error.message;
+            "Unable to connect to Match Assistant.";
     }
 }
 
 /* CHAT */
-
 async function loadChat() {
     try {
         const response = await fetch("/api/matches/1/chat");
@@ -1231,7 +1262,6 @@ async function sendChat() {
 }
 
 /* PREDICTIONS */
-
 async function submitPrediction() {
     const userName =
         document.getElementById("predictionUser").value.trim() || currentUsername;
@@ -1310,6 +1340,7 @@ function startDashboard() {
     lastCommentarySequence = 0;
     commentaryQueue = [];
     commentaryProcessing = false;
+    commentaryRequestVersion++;
 
     document.getElementById("sequence").textContent = "0";
     document.getElementById("commentary").textContent =
@@ -1333,6 +1364,7 @@ function stopDashboard() {
     chatTimer = null;
     reconnectTimer = null;
 
+    commentaryRequestVersion++;
     commentaryQueue = [];
 
     if (socket) {
