@@ -120,8 +120,6 @@ button { cursor:pointer; }
 
 @keyframes pulse { 50% { opacity:.3; } }
 
-/* HERO */
-
 .hero {
     min-height:510px;padding:95px 7%;
     position:relative;overflow:hidden;
@@ -182,8 +180,6 @@ button { cursor:pointer; }
     background:linear-gradient(90deg,var(--purple),var(--pink),var(--cyan));
 }
 
-/* AUTH */
-
 .auth-screen {
     min-height:570px;padding:45px 18px;
     display:grid;place-items:center;
@@ -220,8 +216,6 @@ button { cursor:pointer; }
     border:none;background:none;color:var(--cyan);font-weight:900;
 }
 
-/* MAIN */
-
 main { max-width:1500px;margin:auto;padding:35px 5% 75px; }
 
 .dashboard-top {
@@ -257,8 +251,6 @@ main { max-width:1500px;margin:auto;padding:35px 5% 75px; }
     font-size:32px;margin:0;letter-spacing:1px;
 }
 .section-heading h2 span { color:var(--pink); }
-
-/* SCOREBOARD */
 
 .score-card {
     position:relative;overflow:hidden;
@@ -332,8 +324,6 @@ main { max-width:1500px;margin:auto;padding:35px 5% 75px; }
     text-shadow:0 0 25px rgba(255,60,172,.4);
 }
 
-/* AUSTRALIA BOWLING FIGURES */
-
 .bowling-status {
     display:inline-block;margin:8px 0 15px;
     padding:7px 12px;border-radius:30px;
@@ -382,8 +372,6 @@ main { max-width:1500px;margin:auto;padding:35px 5% 75px; }
 
 .score-bottom strong { color:var(--cyan); }
 
-/* GALLERY */
-
 .gallery-heading {
     margin:38px 0 18px;display:flex;
     justify-content:space-between;align-items:center;
@@ -421,8 +409,6 @@ main { max-width:1500px;margin:auto;padding:35px 5% 75px; }
     font-family:'Barlow Condensed',sans-serif;
     font-size:24px;letter-spacing:1px;
 }
-
-/* PANELS */
 
 .content-grid {
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
@@ -521,8 +507,6 @@ footer {
     border-top:1px solid var(--border);
     color:#ad9cbe;font-size:10px;letter-spacing:2px;
 }
-
-/* RESPONSIVE */
 
 @media(max-width:850px) {
     .gallery-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -938,8 +922,6 @@ async function logout() {
     showLogin();
 }
 
-/* UPDATE INDIA SCORE AND AUSTRALIA BOWLING FIGURES */
-
 function updateAustraliaBowling(data) {
     const runs = Number(data.runs ?? 0);
     const wickets = Number(data.wickets ?? 0);
@@ -1041,6 +1023,8 @@ function connectWebSocket() {
     };
 }
 
+/* FIXED: BACKEND RETURNS PLAIN TEXT, SO READ response.text() */
+
 async function generateCommentary() {
     const input = document.getElementById("ballInput").value.trim();
     const output = document.getElementById("commentary");
@@ -1059,13 +1043,18 @@ async function generateCommentary() {
             body:JSON.stringify({ball:input})
         });
 
-        const data = await response.json().catch(() => ({}));
+        const commentary = await response.text();
 
-        output.textContent = data.commentary || data.message ||
-            data.response || data.error || "No commentary response received.";
+        if (!response.ok) {
+            output.textContent = "AI Error: " + commentary;
+            return;
+        }
+
+        output.textContent = commentary || "Empty commentary response.";
 
     } catch (error) {
-        output.textContent = "Unable to connect to AI commentary.";
+        output.textContent =
+            "Unable to connect to AI: " + error.message;
     }
 }
 
@@ -1087,13 +1076,18 @@ async function askMatch() {
             body:JSON.stringify({question})
         });
 
-        const data = await response.json().catch(() => ({}));
+        const answer = await response.text();
 
-        output.textContent = data.answer || data.response ||
-            data.message || data.error || "No answer received.";
+        if (!response.ok) {
+            output.textContent = "AI Error: " + answer;
+            return;
+        }
+
+        output.textContent = answer || "Empty response received.";
 
     } catch (error) {
-        output.textContent = "Unable to connect to Match AI.";
+        output.textContent =
+            "Unable to connect to Match AI: " + error.message;
     }
 }
 
@@ -1261,6 +1255,5 @@ function stopDashboard() {
 document.addEventListener("DOMContentLoaded",checkSession);
 </script>
 
-</body>git add -v -- "src/main/resources/static/index.html"
-
+</body>
 </html>
