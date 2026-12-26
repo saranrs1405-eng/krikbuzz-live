@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KRIKBUZZ LIVE | Beyond The Boundary</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --green: #b7ff35;
+    --green-dark: #5eaa19;
+    --gold: #ffca55;
+    --bg: #080d0b;
+    --panel: rgba(18,29,23,.94);
+    --muted: #91a197;
+    --white: #f5fff7;
+    --border: rgba(183,255,53,.17);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    color: var(--white);
+    background: var(--bg);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(ellipse at 50% 0%,rgba(69,150,57,.22),transparent 55%),
+      linear-gradient(180deg,#101c14,#080d0b 65%);
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: .12;
+    background-image: repeating-linear-gradient(
+        0deg, transparent, transparent 3px,
+        rgba(255,255,255,.025) 4px
+    );
+}
+
+button, input, select { font: inherit; }
+
+button { cursor: pointer; }
+
+.hidden { display: none !important; }
+
+.topbar {
+    height: 76px;
+    padding: 0 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: rgba(7,13,9,.92);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    backdrop-filter: blur(15px);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 13px;
+    background: var(--green);
+    color: #10200c;
+    display: grid;
+    place-items: center;
+    font-size: 25px;
+    font-weight: 900;
+    box-shadow: 0 0 25px rgba(183,255,53,.25);
+}
+
+.brand-name {
+    font-family: 'Barlow Condensed',sans-serif;
+    font-size: 29px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.brand-name span { color: var(--green); }
+
+.nav-label {
+    color: #a5b4aa;
+    font-size: 11px;
+    letter-spacing: 3px;
+    font-weight: 800;
+}
+
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.live-pill {
+    color: var(--green);
+    border: 1px solid rgba(183,255,53,.3);
+    border-radius: 30px;
+    padding: 8px 13px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+}
+
+.live-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #b7ff35;
+    margin-right: 7px;
+    box-shadow: 0 0 10px var(--green);
+    animation: pulse 1.4s infinite;
+}
+
+@keyframes pulse {
+    50% { opacity: .35; }
+}
+
+.hero {
+    min-height: 430px;
+    padding: 75px 7% 55px;
+    position: relative;
+    overflow: hidden;
+    background:
+      linear-gradient(90deg,rgba(5,12,8,.97),rgba(5,12,8,.55),rgba(5,12,8,.9)),
+      url('https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=1800&q=85') center/cover;
+    border-bottom: 1px solid var(--border);
+}
+
+.hero::after {
+    content: "";
+    position: absolute;
+    bottom: -130px;
+    left: 15%;
+    width: 70%;
+    height: 180px;
+    border-radius: 50%;
+    background: rgba(100,220,50,.12);
+    filter: blur(70px);
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 850px;
+}
+
+.eyebrow {
+    color: var(--green);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    margin-bottom: 18px;
+}
+
+.hero h1 {
+    font-family: 'Barlow Condensed',sans-serif;
+    font-size: clamp(55px,8vw,100px);
+    line-height: .91;
+    margin: 0;
+    font-weight: 900;
+    letter-spacing: -2px;
+    text-transform: uppercase;
+}
+
+.hero h1 span {
+    color: var(--green);
+    text-shadow: 0 0 35px rgba(183,255,53,.24);
+}
+
+.hero p {
+    max-width: 530px;
+    color: #c2cec4;
+    line-height: 1.8;
+    font-size: 14px;
+    margin: 24px 0;
+}
+
+.hero-tags {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.tag {
+    border: 1px solid rgba(255,255,255,.2);
+    background: rgba(255,255,255,.06);
+    border-radius: 5px;
+    padding: 9px 13px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+main {
+    max-width: 1440px;
+    margin: auto;
+    padding: 35px 5% 70px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    font-family: 'Barlow Condensed',sans-serif;
+    font-size: 29px;
+    text-transform: uppercase;
+    margin: 0;
+    letter-spacing: 1px;
+}
+
+.section-heading h2 span { color: var(--green); }
+
+.section-caption {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    font-weight: 800;
+}
+
+.score-card {
+    border: 1px solid rgba(183,255,53,.3);
+    border-radius: 17px;
+    overflow: hidden;
+    background:
+      linear-gradient(125deg,rgba(25,48,29,.97),rgba(8,17,12,.98));
+    box-shadow: 0 15px 55px rgba(0,0,0,.3);
+    position: relative;
+}
+
+.score-top {
+    display: flex;
+    justify-content: space-between;
+    padding: 17px 22px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.match-name {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #d5e4d8;
+}
+
+.live-label {
+    background: rgba(255,65,65,.12);
+    color: #ff7373;
+    border: 1px solid rgba(255,65,65,.35);
+    border-radius: 30px;
+    padding: 7px 12px;
+    font-size: 10px;
+    font-weight: 900;
+}
+
+.score-body {
+    padding: 35px 4%;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 20px;
+    text-align: center;
+}
+
+.team-name {
+    font-family: 'Barlow Condensed',sans-serif;
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.team-flag {
+    font-size: 43px;
+    margin-bottom: 8px;
+}
+
+.score-number {
+    font-family: 'Barlow Condensed',sans-serif;
+    font-size: clamp(45px,7vw,76px);
+    font-weight: 900;
+    line-height: 1;
+    margin: 12px 0;
+}
+
+.score-number small {
+    color: #9fb0a2;
+    font-size: 28px;
+}
+
+.score-meta {
+    color: #a5b5a9;
+    font-size: 12px;
+}
+
+.vs {
+    color: var(--gold);
+    font-family: 'Barlow Condensed',sans-serif;
+    font-size: 29px;
+    font-weight: 900;
+}
+
+.score-bottom {
+    padding: 16px 20px;
+    display: flex;
+    justify-content: center;
+    gap: 35px;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--border);
+    color: #b7c5ba;
+    font-size: 12px;
+}
+
+.score-bottom strong { color: var(--green); }
+
+.content-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 18px;
+    margin-top: 25px;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 23px;
+    min-width: 0;
+    box-shadow: 0 10px 35px rgba(0,0,0,.18);
+    transition: border-color .25s, transform .25s;
+}
+
+.panel:hover {
+    border-color: rgba(183,255,53,.42);
+    transform: translateY(-2px);
+}
+
+.panel-title {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-family: 'Barlow Condensed',sans-serif;
+    font-size: 23px;
+    text-transform: uppercase;
+    margin: 0 0 18px;
+}
+
+.panel-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: rgba(183,255,53,.12);
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+}
+
+.panel-title span:last-child { color: var(--green); }
+
+.panel p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.status-line {
+    display: flex;
+    justify-content: space-between;
+    padding: 11px 0;
+    border-bottom: 1px solid rgba(255,255,255,.06);
+    font-size: 12px;
+}
+
+.status-line strong { color: var(--green); }
+
+.updates-box, .chat-box, .leaderboard-box {
+    max-height: 260px;
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+.update-item, .chat-item, .leader-item {
+    background: rgba(255,255,255,.035);
+    border-left: 3px solid var(--green);
+    border-radius: 5px;
+    padding: 11px;
+    margin-bottom: 9px;
+    font-size: 12px;
+    color: #d4e0d7;
+    overflow-wrap: anywhere;
+}
+
+.chat-item strong { color: var(--green); }
+
+.field {
+    width: 100%;
+    padding: 13px 14px;
+    margin: 7px 0;
+    background: #0a120d;
+    color: white;
+    border: 1px solid rgba(183,255,53,.2);
+    border-radius: 7px;
+    outline: none;
+}
+
+.field:focus { border-color: var(--green); }
+
+.field::placeholder { color: #718078; }
+
+.action-btn {
+    width: 100%;
+    border: none;
+    border-radius: 7px;
+    padding: 14px;
+    margin-top: 9px;
+    background: var(--green);
+    color: #14200e;
+    font-weight: 900;
+    font-size: 11px;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    transition: .2s;
+}
+
+.action-btn:hover {
+    background: #d0ff78;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(183,255,53,.17);
+}
+
+.secondary-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--green);
+}
+
+.secondary-btn:hover {
+    background: rgba(183,255,53,.08);
+}
+
+.output-box {
+    margin-top: 12px;
+    padding: 13px;
+    min-height: 45px;
+    border-radius: 7px;
+    background: rgba(183,255,53,.055);
+    border: 1px solid rgba(183,255,53,.12);
+    color: #dcebdc;
+    font-size: 12px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.full-panel { grid-column: 1 / -1; }
+
+.auth-screen {
+    min-height: calc(100vh - 76px);
+    display: grid;
+    place-items: center;
+    padding: 35px 18px;
+    background:
+      linear-gradient(90deg,rgba(5,12,8,.94),rgba(5,12,8,.7)),
+      url('https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=1800&q=85') center/cover;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 430px;
+    padding: 36px;
+    border: 1px solid rgba(183,255,53,.28);
+    border-radius: 17px;
+    background: rgba(9,18,12,.94);
+    box-shadow: 0 25px 90px rgba(0,0,0,.55);
+    backdrop-filter: blur(20px);
+}
+
+.auth-card h2 {
+    font-family: 'Barlow Condensed',sans-serif;
+    font-size: 42px;
+    text-transform: uppercase;
+    margin: 0 0 7px;
+}
+
+.auth-card h2 span { color: var(--green); }
+
+.auth-subtitle {
+    color: #91a197;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-bottom: 22px;
+}
+
+.auth-switch {
+    margin-top: 17px;
+    color: #aab9ae;
+    text-align: center;
+    font-size: 12px;
+}
+
+.auth-switch button {
+    background: none;
+    border: none;
+    color: var(--green);
+    font-weight: 800;
+}
+
+.message {
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 12px;
+    color: var(--gold);
+}
+
+.dashboard-top {
+    padding: 24px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.welcome {
+    font-family: 'Barlow Condensed',sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+}
+
+.welcome span { color: var(--green); }
+
+.logout-btn {
+    padding: 10px 17px;
+    border: 1px solid rgba(255,100,100,.35);
+    color: #ff8989;
+    background: rgba(255,80,80,.07);
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+footer {
+    padding: 28px 15px;
+    text-align: center;
+    border-top: 1px solid var(--border);
+    color: #6f8175;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+@media(max-width:760px) {
+    .topbar { padding: 0 5%; height: 66px; }
+    .nav-label { display: none; }
+    .brand-name { font-size: 24px; }
+    .hero { padding: 65px 6%; min-height: 380px; }
+    main { padding: 25px 4% 50px; }
+    .content-grid { grid-template-columns: 1fr; }
+    .full-panel { grid-column: auto; }
+    .score-body { gap: 8px; padding: 27px 10px; }
+    .team-name { font-size: 20px; }
+    .team-flag { font-size: 34px; }
+    .score-number { font-size: 46px; }
+    .score-number small { font-size: 19px; }
+    .score-bottom { gap: 15px; }
+    .auth-card { padding: 27px 22px; }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-icon">K</div>
+        <div class="brand-name">KRIKBUZZ <span>LIVE</span></div>
+    </div>
+    <div class="nav-right">
+        <div class="nav-label">BEYOND THE BOUNDARY</div>
+        <div class="live-pill"><span class="live-dot"></span>LIVE CENTRE</div>
+    </div>
+</header>
+
+<section class="hero" id="heroSection">
+    <div class="hero-content">
+        <div class="eyebrow">THE GAME. THE GLORY. THE MOMENT.</div>
+        <h1>FEEL THE<br><span>CRICKET</span></h1>
+        <p>
+            Experience every run, every wicket and every unforgettable
+            moment. Your ultimate destination for live cricket action,
+            AI-powered insights and fan predictions.
+        </p>
+        <div class="hero-tags">
+            <div class="tag">LIVE MATCH CENTRE</div>
+            <div class="tag">AI COMMENTARY</div>
+            <div class="tag">FAN ZONE</div>
+        </div>
+    </div>
+</section>
+
+<section id="loginPanel" class="auth-screen">
+    <div class="auth-card">
+        <div class="eyebrow">WELCOME TO THE GAME</div>
+        <h2>ENTER THE <span>ARENA</span></h2>
+        <div class="auth-subtitle">
+            Login to access your live cricket dashboard.
+            Every ball has a story. Be part of it.
+        </div>
+
+        <input class="field" id="loginUsername" placeholder="Username" autocomplete="username">
+        <input class="field" id="loginPassword" type="password" placeholder="Password" autocomplete="current-password">
+        <button class="action-btn" onclick="login()">LOGIN TO KRIKBUZZ →</button>
+
+        <div id="loginMessage" class="message"></div>
+
+        <div class="auth-switch">
+            New to Krikbuzz?
+            <button onclick="showRegister()">CREATE FAN ACCOUNT</button>
+        </div>
+    </div>
+</section>
+
+<section id="registerPanel" class="auth-screen hidden">
+    <div class="auth-card">
+        <div class="eyebrow">JOIN THE CRICKET COMMUNITY</div>
+        <h2>JOIN THE <span>ARENA</span></h2>
+        <div class="auth-subtitle">
+            Create your fan account and experience the match centre.
+        </div>
+
+        <input class="field" id="registerUsername" placeholder="Choose username" autocomplete="username">
+        <input class="field" id="registerPassword" type="password" placeholder="Choose password" autocomplete="new-password">
+        <button class="action-btn" onclick="register()">CREATE FAN ACCOUNT →</button>
+
+        <div id="registerMessage" class="message"></div>
+
+        <div class="auth-switch">
+            Already registered?
+            <button onclick="showLogin()">BACK TO LOGIN</button>
+        </div>
+    </div>
+</section>
+
+<main id="dashboard" class="hidden">
+
+    <div class="dashboard-top">
+        <div>
+            <div class="eyebrow">YOUR CRICKET COMMAND CENTRE</div>
+            <div class="welcome">WELCOME, <span id="welcomeMessage">FAN</span></div>
+            <div id="roleMessage" class="section-caption">MATCH DAY. EVERY DAY.</div>
+        </div>
+        <button class="logout-btn" onclick="logout()">LOGOUT ↗</button>
+    </div>
+
+    <div class="section-heading">
+        <h2>THE <span>LIVE</span> MATCH</h2>
+        <div class="section-caption">MATCH CENTRE / 01</div>
+    </div>
+
+    <section class="score-card">
+        <div class="score-top">
+            <div class="match-name">INTERNATIONAL CRICKET • INDIA VS AUSTRALIA</div>
+            <div class="live-label"><span class="live-dot"></span>LIVE SIMULATION</div>
+        </div>
+
+        <div class="score-body">
+            <div>
+                <div class="team-flag">🇮🇳</div>
+                <div class="team-name">INDIA</div>
+                <div class="score-number">
+                    <span id="runs">156</span><small>/<span id="wickets">3</span></small>
+                </div>
+                <div class="score-meta">THE MEN IN BLUE</div>
+            </div>
+
+            <div class="vs">VS</div>
+
+            <div>
+                <div class="team-flag">🇦🇺</div>
+                <div class="team-name">AUSTRALIA</div>
+                <div class="score-number">—</div>
+                <div class="score-meta">THE AUSSIES</div>
+            </div>
+        </div>
+
+        <div class="score-bottom">
+            <div>OVERS: <strong id="overs">18.2</strong></div>
+            <div>RUN RATE: <strong id="runRate">8.50</strong></div>
+            <div>STATUS: <strong id="scoreStatus">LIVE</strong></div>
+        </div>
+    </section>
+
+    <div class="content-grid">
+
+        <section class="panel">
+            <h3 class="panel-title"><span class="panel-icon">📡</span> MATCH <span>CONNECTION</span></h3>
+            <div class="status-line"><span>WebSocket</span><strong id="connection">Connecting...</strong></div>
+            <div class="status-line"><span>Last Sequence</span><strong id="sequence">0</strong></div>
+            <p>Real-time match updates and reconnect status.</p>
+        </section>
+
+        <section class="panel">
+            <h3 class="panel-title"><span class="panel-icon">🏏</span> BALL BY <span>BALL</span></h3>
+            <div class="updates-box" id="updates">
+                <div class="update-item">Waiting for match updates...</div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h3 class="panel-title"><span class="panel-icon">🎙️</span> AI <span>COMMENTARY</span></h3>
+            <p>Get AI-powered commentary for a match moment.</p>
+            <input class="field" id="ballInput" placeholder="Describe the ball or match moment">
+            <button class="action-btn" onclick="generateCommentary()">GENERATE COMMENTARY</button>
+            <div id="commentary" class="output-box">Your commentary will appear here.</div>
+        </section>
+
+        <section class="panel">
+            <h3 class="panel-title"><span class="panel-icon">🤖</span> ASK THE MATCH <span>AI</span></h3>
+            <p>Ask a question about the match and get an AI response.</p>
+            <input class="field" id="matchQuestion" placeholder="Ask about the match...">
+            <button class="action-btn" onclick="askMatch()">ASK AI ASSISTANT</button>
+            <div id="askAnswer" class="output-box">Your answer will appear here.</div>
+        </section>
+
+        <section class="panel">
+            <h3 class="panel-title"><span class="panel-icon">💬</span> FAN <span>ZONE</span></h3>
+            <p>Connect with fellow fans and share your match reactions.</p>
+            <input class="field" id="userName" placeholder="Your display name">
+            <div class="chat-box" id="chatMessages">
+                <div class="chat-item">Welcome to the fan zone!</div>
+            </div>
+            <input class="field" id="chatInput" placeholder="Share your reaction...">
+            <button class="action-btn" onclick="sendChat()">SEND MESSAGE</button>
+        </section>
+
+        <section class="panel">
+            <h3 class="panel-title"><span class="panel-icon">🎯</span> MATCH <span>PREDICTIONS</span></h3>
+            <p>Make your prediction and compete with other fans.</p>
+            <input class="field" id="predictionUser" placeholder="Your username">
+            <select class="field" id="predictedTeam">
+                <option value="">Choose your predicted winner</option>
+                <option value="India">India 🇮🇳</option>
+                <option value="Australia">Australia 🇦🇺</option>
+            </select>
+            <button class="action-btn" onclick="submitPrediction()">SUBMIT PREDICTION</button>
+            <div id="predictionStatus" class="output-box">Your prediction status will appear here.</div>
+        </section>
+
+        <section class="panel full-panel">
+            <h3 class="panel-title"><span class="panel-icon">🏆</span> FAN <span>LEADERBOARD</span></h3>
+            <div class="leaderboard-box" id="leaderboard">
+                <div class="leader-item">Loading leaderboard...</div>
+            </div>
+        </section>
+
+    </div>
+</main>
+
+<footer>
+    KRIKBUZZ LIVE • BEYOND THE BOUNDARY • MADE FOR CRICKET FANS
+</footer>
+
+<script>
+let lastSequence = 0;
+let socket = null;
+let reconnectTimer = null;
+let scoreTimer = null;
+let chatTimer = null;
+let currentUsername = "";
+
+function showLogin() {
+    document.getElementById("loginPanel").classList.remove("hidden");
+    document.getElementById("registerPanel").classList.add("hidden");
+}
+
+function showRegister() {
+    document.getElementById("loginPanel").classList.add("hidden");
+    document.getElementById("registerPanel").classList.remove("hidden");
+}
+
+function showDashboard(username, role) {
+    currentUsername = username || "Fan";
+
+    document.getElementById("loginPanel").classList.add("hidden");
+    document.getElementById("registerPanel").classList.add("hidden");
+    document.getElementById("heroSection").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+
+    document.getElementById("welcomeMessage").textContent =
+        currentUsername.toUpperCase();
+
+    document.getElementById("roleMessage").textContent =
+        "YOUR ROLE: " + (role || "FAN");
+
+    document.getElementById("userName").value = currentUsername;
+    document.getElementById("predictionUser").value = currentUsername;
+
+    startDashboard();
+}
+
+async function login() {
+    const username = document.getElementById("loginUsername").value.trim();
+    const password = document.getElementById("loginPassword").value;
+    const message = document.getElementById("loginMessage");
+
+    if (!username || !password) {
+        message.textContent = "Please enter your username and password.";
+        return;
+    }
+
+    message.textContent = "Logging in...";
+
+    try {
+        const response = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({username, password})
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            message.textContent = data.message || data.error || "Invalid username or password.";
+            return;
+        }
+
+        showDashboard(data.username || username, data.role || "FAN");
+
+    } catch (error) {
+        message.textContent = "Unable to connect to the server.";
+    }
+}
+
+async function register() {
+    const username = document.getElementById("registerUsername").value.trim();
+    const password = document.getElementById("registerPassword").value;
+    const message = document.getElementById("registerMessage");
+
+    if (!username || !password) {
+        message.textContent = "Please enter a username and password.";
+        return;
+    }
+
+    message.textContent = "Creating your account...";
+
+    try {
+        const response = await fetch("/api/auth/signup", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({username, password})
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            message.textContent = data.message || data.error || "Registration failed.";
+            return;
+        }
+
+        message.textContent = "Account created successfully! Please login.";
+        showLogin();
+
+    } catch (error) {
+        message.textContent = "Unable to connect to the server.";
+    }
+}
+
+async function checkSession() {
+    try {
+        const response = await fetch("/api/auth/me");
+
+        if (response.ok) {
+            const data = await response.json();
+            if (data && data.username) {
+                showDashboard(data.username, data.role || "FAN");
+                return;
+            }
+        }
+    } catch (error) {
+        console.log("No active session.");
+    }
+
+    showLogin();
+}
+
+async function logout() {
+    try {
+        await fetch("/api/auth/logout", {method: "POST"});
+    } catch (error) {
+        console.log(error);
+    }
+
+    stopDashboard();
+    document.getElementById("dashboard").classList.add("hidden");
+    document.getElementById("heroSection").classList.remove("hidden");
+    document.getElementById("loginUsername").value = "";
+    document.getElementById("loginPassword").value = "";
+    showLogin();
+}
+
+async function loadScore() {
+    try {
+        const response = await fetch("/api/score");
+        if (!response.ok) return;
+
+        const data = await response.json();
+
+        if (data.runs !== undefined)
+            document.getElementById("runs").textContent = data.runs;
+
+        if (data.wickets !== undefined)
+            document.getElementById("wickets").textContent = data.wickets;
+
+        if (data.overs !== undefined)
+            document.getElementById("overs").textContent = data.overs;
+
+        if (data.runRate !== undefined)
+            document.getElementById("runRate").textContent = data.runRate;
+
+        if (data.status !== undefined)
+            document.getElementById("scoreStatus").textContent = data.status;
+
+    } catch (error) {
+        console.log("Score update unavailable.", error);
+    }
+}
+
+function connectWebSocket() {
+    if (socket && socket.readyState === WebSocket.OPEN) return;
+
+    const protocol = location.protocol === "https:" ? "wss://" : "ws://";
+    const url = protocol + location.host + "/ws?since=" + lastSequence;
+
+    socket = new WebSocket(url);
+
+    socket.onopen = function() {
+        document.getElementById("connection").textContent = "CONNECTED";
+        document.getElementById("connection").style.color = "#b7ff35";
+    };
+
+    socket.onmessage = function(event) {
+        const message = event.data;
+        const sequenceMatch = message.match(/SEQ:(\d+)/);
+
+        if (sequenceMatch) {
+            const sequenceNumber = Number(sequenceMatch[1]);
+
+            if (sequenceNumber <= lastSequence) return;
+
+            lastSequence = sequenceNumber;
+            document.getElementById("sequence").textContent = lastSequence;
+        }
+
+        const updateBox = document.getElementById("updates");
+        const item = document.createElement("div");
+        item.className = "update-item";
+        item.textContent = message;
+
+        updateBox.prepend(item);
+
+        while (updateBox.children.length > 30) {
+            updateBox.removeChild(updateBox.lastChild);
+        }
+
+        if (message.includes("BALL UPDATE")) loadScore();
+    };
+
+    socket.onclose = function() {
+        document.getElementById("connection").textContent = "RECONNECTING...";
+        document.getElementById("connection").style.color = "#ffca55";
+
+        if (!reconnectTimer) {
+            reconnectTimer = setTimeout(() => {
+                reconnectTimer = null;
+                connectWebSocket();
+            }, 3000);
+        }
+    };
+
+    socket.onerror = function() {
+        document.getElementById("connection").textContent = "CONNECTION ISSUE";
+    };
+}
+
+async function generateCommentary() {
+    const input = document.getElementById("ballInput").value.trim();
+    const output = document.getElementById("commentary");
+
+    if (!input) {
+        output.textContent = "Please describe a ball or match moment first.";
+        return;
+    }
+
+    output.textContent = "Generating AI commentary...";
+
+    try {
+        const response = await fetch("/api/matches/1/commentary", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ball: input})
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        output.textContent = data.commentary || data.message ||
+            data.response || data.error || "No commentary response received.";
+
+    } catch (error) {
+        output.textContent = "Unable to connect to AI commentary.";
+    }
+}
+
+async function askMatch() {
+    const question = document.getElementById("matchQuestion").value.trim();
+    const output = document.getElementById("askAnswer");
+
+    if (!question) {
+        output.textContent = "Please enter your question.";
+        return;
+    }
+
+    output.textContent = "The Match AI is thinking...";
+
+    try {
+        const response = await fetch("/api/matches/1/ask", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({question})
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        output.textContent = data.answer || data.response ||
+            data.message || data.error || "No answer received.";
+
+    } catch (error) {
+        output.textContent = "Unable to connect to Match AI.";
+    }
+}
+
+async function loadChat() {
+    try {
+        const response = await fetch("/api/matches/1/chat");
+        if (!response.ok) return;
+
+        const data = await response.json();
+        const box = document.getElementById("chatMessages");
+
+        const messages = Array.isArray(data) ? data :
+            (data.messages || data.chat || []);
+
+        box.replaceChildren();
+
+        messages.forEach(message => {
+            const item = document.createElement("div");
+            item.className = "chat-item";
+
+            const name = document.createElement("strong");
+            name.textContent = (message.username || message.user || "Fan") + ": ";
+
+            const content = document.createTextNode(
+                message.message || message.content || ""
+            );
+
+            item.append(name, content);
+            box.appendChild(item);
+        });
+
+    } catch (error) {
+        console.log("Chat loading unavailable.", error);
+    }
+}
+
+async function sendChat() {
+    const username = document.getElementById("userName").value.trim() || currentUsername;
+    const message = document.getElementById("chatInput").value.trim();
+
+    if (!message) return;
+
+    try {
+        const response = await fetch("/api/matches/1/chat", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({username, message})
+        });
+
+        if (!response.ok) {
+            const data = await response.json().catch(() => ({}));
+            alert(data.message || data.error || "Unable to send message.");
+            return;
+        }
+
+        document.getElementById("chatInput").value = "";
+        loadChat();
+
+    } catch (error) {
+        alert("Unable to connect to Fan Chat.");
+    }
+}
+
+async function submitPrediction() {
+    const username = document.getElementById("predictionUser").value.trim() || currentUsername;
+    const predictedTeam = document.getElementById("predictedTeam").value;
+    const output = document.getElementById("predictionStatus");
+
+    if (!predictedTeam) {
+        output.textContent = "Please choose your predicted winner.";
+        return;
+    }
+
+    output.textContent = "Submitting your prediction...";
+
+    try {
+        const response = await fetch("/api/matches/1/predictions", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({username, predictedTeam})
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            output.textContent = data.message || data.error || "Prediction failed.";
+            return;
+        }
+
+        output.textContent = data.message || "Prediction submitted successfully!";
+        loadLeaderboard();
+
+    } catch (error) {
+        output.textContent = "Unable to submit prediction.";
+    }
+}
+
+async function loadLeaderboard() {
+    try {
+        const response = await fetch("/api/matches/1/leaderboard");
+        if (!response.ok) return;
+
+        const data = await response.json();
+        const box = document.getElementById("leaderboard");
+
+        const entries = Array.isArray(data) ? data :
+            (data.leaderboard || data.entries || []);
+
+        box.replaceChildren();
+
+        if (!entries.length) {
+            box.textContent = "No leaderboard entries yet.";
+            return;
+        }
+
+        entries.forEach((entry, index) => {
+            const item = document.createElement("div");
+            item.className = "leader-item";
+
+            const name = entry.username || entry.user || "Fan";
+            const points = entry.points ?? entry.score ?? 0;
+
+            item.textContent =
+                (index + 1) + ". " + name + " — " + points + " points";
+
+            box.appendChild(item);
+        });
+
+    } catch (error) {
+        console.log("Leaderboard unavailable.", error);
+    }
+}
+
+function startDashboard() {
+    stopDashboard();
+
+    lastSequence = 0;
+    document.getElementById("sequence").textContent = "0";
+
+    loadScore();
+    loadChat();
+    loadLeaderboard();
+    connectWebSocket();
+
+    scoreTimer = setInterval(loadScore, 5000);
+    chatTimer = setInterval(loadChat, 5000);
+}
+
+function stopDashboard() {
+    if (scoreTimer) clearInterval(scoreTimer);
+    if (chatTimer) clearInterval(chatTimer);
+    if (reconnectTimer) clearTimeout(reconnectTimer);
+
+    scoreTimer = null;
+    chatTimer = null;
+    reconnectTimer = null;
+
+    if (socket) {
+        socket.onclose = null;
+        socket.close();
+        socket = null;
+    }
+}
+
+document.addEventListener("DOMContentLoaded", checkSession);
+</script>
+
+</body>
+</html>
