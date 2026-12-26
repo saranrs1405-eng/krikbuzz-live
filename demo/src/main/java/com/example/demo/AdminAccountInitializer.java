@@ -1,5 +1,7 @@
 package com.example.demo;
 
+import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
@@ -23,7 +25,19 @@ public class AdminAccountInitializer {
                 return;
             }
 
-            if (!repository.existsByUsername(username)) {
+            Optional<AppUser> existingUser =
+                    repository.findByUsername(username);
+
+            if (existingUser.isPresent()) {
+
+                AppUser admin = existingUser.get();
+
+                admin.setRole("ADMIN");
+                repository.save(admin);
+
+                System.out.println("Admin role updated successfully.");
+
+            } else {
 
                 AppUser admin = new AppUser(
                         username,
