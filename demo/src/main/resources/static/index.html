@@ -727,7 +727,6 @@ footer {
 
         <section class="panel">
             <h3 class="panel-title"><span class="panel-icon">🎙️</span> AI <span>COMMENTARY</span></h3>
-            <p>Automatic commentary uses Gemini when available and backup commentary when its usage limit is reached. You can also request commentary manually.</p>
             <input class="field" id="ballInput" placeholder="Describe the ball or match moment">
             <button class="action-btn" onclick="generateCommentary()">GENERATE COMMENTARY</button>
             <div id="commentary" class="output-box">Waiting for the next ball update...</div>
@@ -1026,9 +1025,6 @@ async function processCommentaryQueue() {
             }
 
             if (!response.ok) {
-                output.textContent =
-                    "Commentary service temporarily unavailable. " +
-                    "Please try again later.";
                 continue;
             }
 
@@ -1154,8 +1150,6 @@ async function generateCommentary() {
         if (requestVersion !== commentaryRequestVersion) return;
 
         if (!response.ok) {
-            output.textContent =
-                "Commentary service temporarily unavailable.";
             return;
         }
 

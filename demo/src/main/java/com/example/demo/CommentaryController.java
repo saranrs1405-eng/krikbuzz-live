@@ -2,6 +2,7 @@ package com.example.demo;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -24,6 +25,9 @@ public class CommentaryController {
     private final String url =
         "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
+    // If Gemini reaches its quota, use fallback for 16 hours.
+    private final AtomicLong geminiDisabledUntil = new AtomicLong(0);
+
     public CommentaryController(ScoreBroadcaster broadcaster) {
         this.broadcaster = broadcaster;
     }
@@ -41,18 +45,16 @@ public class CommentaryController {
         }
 
         String prompt =
-            "You are an exciting cricket commentator. "
-            + "Generate short, natural live cricket commentary for: "
-            + ball;
+            "You are an exciting professional cricket commentator. "
+            + "Generate one short, natural and exciting live cricket "
+            + "commentary sentence for this ball event: " + ball
+            + ". Do not add explanations or labels.";
 
-        ResponseEntity<String> aiResponse = callGemini(prompt);
-
-        if (aiResponse.getStatusCode().is2xxSuccessful()) {
-            return aiResponse;
+        if (System.currentTimeMillis() < geminiDisabledUntil.get()) {
+            return ResponseEntity.ok(fallbackCommentary(ball));
         }
 
-        return ResponseEntity.ok(
-                createFallbackCommentary(ball));
+        return callGemini(prompt, fallbackCommentary(ball));
     }
 
     @PostMapping("/api/matches/{id}/ask")
@@ -82,80 +84,26 @@ public class CommentaryController {
         String prompt =
             "You are Krikbuzz Live AI Match Assistant. "
             + matchContext
-            + " Answer the user's cricket question using this match "
-            + "information. Do not invent statistics. "
+            + " Answer the user's cricket question using the available "
+            + "match information. Do not invent statistics. "
             + "If information is unavailable, say so. "
             + "User question: " + question;
 
-        ResponseEntity<String> aiResponse = callGemini(prompt);
+        String fallback = fallbackMatchAnswer(question, score);
 
-        if (aiResponse.getStatusCode().is2xxSuccessful()) {
-            return aiResponse;
+        if (System.currentTimeMillis() < geminiDisabledUntil.get()) {
+            return ResponseEntity.ok(fallback);
         }
 
-        return ResponseEntity.ok(
-                createFallbackAnswer(question, score));
+        return callGemini(prompt, fallback);
     }
 
-    private String createFallbackCommentary(String ball) {
+    private ResponseEntity<String> callGemini(
+            String prompt, String fallback) {
 
-        String details = ball.toLowerCase();
-
-        if (details.contains("six") || details.contains("6 runs")) {
-            return "What a magnificent six! The batter sends it "
-                    + "over the boundary. The crowd is on its feet! "
-                    + "(Backup commentary: AI temporarily unavailable.)";
-        }
-
-        if (details.contains("four") || details.contains("4 runs")) {
-            return "Beautifully played! The ball races to the "
-                    + "boundary for four runs. "
-                    + "(Backup commentary: AI temporarily unavailable.)";
-        }
-
-        if (details.contains("wicket") || details.contains("out")) {
-            return "Huge moment in the match! A wicket falls and "
-                    + "the bowling team celebrates. "
-                    + "(Backup commentary: AI temporarily unavailable.)";
-        }
-
-        if (details.contains("dot")) {
-            return "Excellent delivery! No run scored. "
-                    + "The bowler keeps the pressure on. "
-                    + "(Backup commentary: AI temporarily unavailable.)";
-        }
-
-        return "The latest ball has been delivered. The match "
-                + "continues with every run and delivery counting. "
-                + "(Backup commentary: AI temporarily unavailable.)";
-    }
-
-    private String createFallbackAnswer(
-            String question,
-            Map<String, Object> score) {
-
-        return "Krikbuzz Live Match Update\n\n"
-                + "AI service is temporarily unavailable because "
-                + "of its usage limit.\n\n"
-                + "Current match information:\n"
-                + "Team: " + score.get("team") + "\n"
-                + "Opponent: " + score.get("opponent") + "\n"
-                + "Score: " + score.get("runs") + "/"
-                + score.get("wickets") + "\n"
-                + "Overs: " + score.get("overs") + "\n"
-                + "Run rate: " + score.get("runRate") + "\n"
-                + "Status: " + score.get("status") + "\n\n"
-                + "Your question: " + question + "\n\n"
-                + "This is the latest available match information. "
-                + "A detailed AI analysis will be available when "
-                + "the AI service becomes available again.";
-    }
-
-    private ResponseEntity<String> callGemini(String prompt) {
         try {
             if (apiKey == null || apiKey.isBlank()) {
-                return ResponseEntity.internalServerError()
-                        .body("Gemini API key is not configured");
+                return ResponseEntity.ok(fallback);
             }
 
             Map<String, Object> body = Map.of(
@@ -181,16 +129,14 @@ public class CommentaryController {
             Map<?, ?> responseBody = response.getBody();
 
             if (responseBody == null) {
-                return ResponseEntity.internalServerError()
-                        .body("Empty Gemini response");
+                return ResponseEntity.ok(fallback);
             }
 
             List<?> candidates =
                     (List<?>) responseBody.get("candidates");
 
             if (candidates == null || candidates.isEmpty()) {
-                return ResponseEntity.internalServerError()
-                        .body("No AI response generated");
+                return ResponseEntity.ok(fallback);
             }
 
             Map<?, ?> candidate = (Map<?, ?>) candidates.get(0);
@@ -200,22 +146,119 @@ public class CommentaryController {
 
             String answer = (String) firstPart.get("text");
 
-            return ResponseEntity.ok(answer);
+            if (answer == null || answer.isBlank()) {
+                return ResponseEntity.ok(fallback);
+            }
+
+            return ResponseEntity.ok(answer.trim());
 
         } catch (HttpStatusCodeException e) {
-            System.out.println(
-                    "Gemini unavailable. HTTP status: "
-                    + e.getStatusCode());
 
-            return ResponseEntity.status(e.getStatusCode())
-                    .body("Gemini temporarily unavailable");
+            if (e.getStatusCode().value() == 429) {
+                geminiDisabledUntil.set(
+                    System.currentTimeMillis()
+                    + (16L * 60 * 60 * 1000)
+                );
+            }
+
+            return ResponseEntity.ok(fallback);
 
         } catch (Exception e) {
-            System.out.println(
-                    "Gemini connection error: " + e.getMessage());
-
-            return ResponseEntity.internalServerError()
-                    .body("Gemini temporarily unavailable");
+            return ResponseEntity.ok(fallback);
         }
+    }
+
+    private String fallbackCommentary(String ball) {
+
+        String event = ball.toLowerCase();
+
+        if (event.contains("wicket") || event.contains("out")) {
+            return "OUT! A huge breakthrough for the bowling side! "
+                    + "The pressure is building in this exciting contest!";
+        }
+
+        if (event.contains("six") || event.contains("6 runs")
+                || event.contains("runs: 6")) {
+            return "SIX! What a magnificent hit! The ball sails over "
+                    + "the boundary and the crowd is on its feet!";
+        }
+
+        if (event.contains("four") || event.contains("boundary")
+                || event.contains("4 runs")
+                || event.contains("runs: 4")) {
+            return "FOUR! Beautiful timing! The ball races away "
+                    + "to the boundary!";
+        }
+
+        if (event.contains("dot ball") || event.contains("no run")) {
+            return "A dot ball! Excellent bowling and pressure "
+                    + "building on the batter!";
+        }
+
+        if (event.contains("2 runs") || event.contains("runs: 2")) {
+            return "Good running between the wickets! Two runs "
+                    + "added to the total!";
+        }
+
+        if (event.contains("3 runs") || event.contains("runs: 3")) {
+            return "They come back for three! Excellent running "
+                    + "between the wickets!";
+        }
+
+        if (event.contains("1 run") || event.contains("runs: 1")) {
+            return "A quick single! The batters keep the scoreboard "
+                    + "moving!";
+        }
+
+        return "Another delivery in this exciting contest! "
+                + "The action continues as the innings moves forward!";
+    }
+
+    private String fallbackMatchAnswer(
+            String question, Map<String, Object> score) {
+
+        String q = question.toLowerCase();
+
+        String team = String.valueOf(score.get("team"));
+        String opponent = String.valueOf(score.get("opponent"));
+        String runs = String.valueOf(score.get("runs"));
+        String wickets = String.valueOf(score.get("wickets"));
+        String overs = String.valueOf(score.get("overs"));
+        String runRate = String.valueOf(score.get("runRate"));
+        String status = String.valueOf(score.get("status"));
+
+        if (q.contains("score") || q.contains("run")) {
+            return "Current score: " + team + " are "
+                    + runs + "/" + wickets + " in "
+                    + overs + " overs. Run rate: " + runRate + ".";
+        }
+
+        if (q.contains("wicket")) {
+            return team + " have lost " + wickets
+                    + " wickets so far in " + overs + " overs.";
+        }
+
+        if (q.contains("over")) {
+            return team + " have completed " + overs
+                    + " overs. Current score: "
+                    + runs + "/" + wickets + ".";
+        }
+
+        if (q.contains("rate")) {
+            return "The current run rate is " + runRate
+                    + " runs per over.";
+        }
+
+        if (q.contains("team") || q.contains("playing")
+                || q.contains("opponent")) {
+            return team + " are playing against " + opponent
+                    + ". Match status: " + status + ".";
+        }
+
+        return "Based on the available match information, "
+                + team + " are " + runs + "/" + wickets
+                + " in " + overs + " overs against " + opponent
+                + ". Current run rate: " + runRate
+                + ". Match status: " + status + ".";
     }
 }
